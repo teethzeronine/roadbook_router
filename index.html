@@ -463,6 +463,7 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
           <div class="grid2" style="margin-top:6px">
             <label class="f">Penanda RS di WP ini<select id="rsRole"><option value="">Tidak ada</option><option value="start">RS … START</option><option value="finish">RS … FINISH</option><option value="tcstart">TC … START RALLY</option><option value="tcfinish">TC … FINISH RALLY</option><option value="liaison">LIAISON (jalan umum penghubung)</option><option value="regroup">REGROUPING (area istirahat)</option></select></label>
             <label class="f" id="rsNoWrap"><span id="rsNoLbl">Nomor RS (1 sampai … bebas)</span><input id="rsNo" class="num-in" type="number" min="0" step="1" value="1"></label>
+            <label class="f" id="rsToWrap" hidden style="grid-column:1/-1"><span id="rsToLbl">Tujuan (ditulis setelah “LIAISON TO”)</span><input id="rsTo" type="text" maxlength="40" placeholder="mis. RS 2 START"></label>
           </div>
           <label class="chk" style="margin-top:6px"><input id="tSame" type="checkbox"> Tulip sama persis dengan WP sebelumnya</label>
         </div>
@@ -1223,12 +1224,15 @@ function compute(){
     const total=cum;
     rs.forEach(r=>{r.regress=Number((total-r.total).toFixed(dec));r.sreg=null;});
     let st=null;
-    const isSt=(x,r)=>x.sym==='start_rt'||(x.rs&&x.rs.role==='start')||(!!x.nextStart&&r===0),isFi=x=>x.sym==='finish_rt'||(x.rs&&x.rs.role==='finish');
-    const hasRs=rs.some((r,ix)=>isSt(S.wps[r.i],ix)||isFi(S.wps[r.i]));
+    // START hanya dihitung bila masih ada rute sesudahnya di seksi ini (START di WP terakhir = seksi ini LIAISON menuju start);
+    // FINISH hanya dihitung bila bukan WP awal seksi (FINISH di WP awal = penutup etape sebelumnya, seksi ini LIAISON)
+    const last=rs.length-1;
+    const isSt=(x,r)=>r<last&&(x.sym==='start_rt'||(x.rs&&x.rs.role==='start')||(!!x.nextStart&&r===0)),isFi=(x,r)=>r>0&&(x.sym==='finish_rt'||(x.rs&&x.rs.role==='finish'));
+    const hasRs=rs.some((r,ix)=>isSt(S.wps[r.i],ix)||isFi(S.wps[r.i],ix));
     if(d.stageOn||(hasRs&&d.stageOn!==false)){
       let si=0,ei=rs.length-1;
       for(let r=0;r<rs.length;r++){if(isSt(S.wps[rs[r].i],r)){si=r;break;}}
-      for(let r=si+1;r<rs.length;r++){if(isFi(S.wps[rs[r].i])){ei=r;break;}}
+      for(let r=si+1;r<rs.length;r++){if(isFi(S.wps[rs[r].i],r)){ei=r;break;}}
       const e0=rs[ei].total,len=Number((e0-rs[si].total).toFixed(dec));
       st={len,si,ei};
       rs.forEach((r,ix)=>{r.sreg=ix<si?len:(ix>ei?null:Math.min(len,Math.max(0,Number((e0-r.total).toFixed(dec)))));});
@@ -1587,7 +1591,7 @@ function drawEditor(){
   $('#eName').value=w.name;
   $('#eSym').value=w.sym;drawXs();
   $('#rallyRow').hidden=sel!==0;$('#eRallyStart').checked=!!w.rallyStart;
-  $('#rsRole').value=(w.rs&&w.rs.role)||'';$('#rsNo').value=(w.rs&&w.rs.n!=null)?w.rs.n:1;$('#rsNoWrap').hidden=!(w.rs&&numRole(w.rs.role));$('#rsNoLbl').textContent=(w.rs&&(w.rs.role==='tcstart'||w.rs.role==='tcfinish'))?'Nomor TC (kosong, 0, 1, … bebas)':'Nomor RS (1 sampai … bebas)';
+  $('#rsRole').value=(w.rs&&w.rs.role)||'';$('#rsNo').value=(w.rs&&w.rs.n!=null)?w.rs.n:1;$('#rsNoWrap').hidden=!(w.rs&&numRole(w.rs.role));{const lq=w.rs&&(w.rs.role==='liaison'||w.rs.role==='regroup');$('#rsToWrap').hidden=!lq;if(lq){$('#rsTo').value=w.rs.to||'';$('#rsToLbl').textContent=w.rs.role==='liaison'?'Tujuan (ditulis setelah “LIAISON TO”, kosong = hanya LIAISON)':'Keterangan tambahan (ditulis setelah “REGROUPING”)';}}$('#rsNoLbl').textContent=(w.rs&&(w.rs.role==='tcstart'||w.rs.role==='tcfinish'))?'Nomor TC (kosong, 0, 1, … bebas)':'Nomor RS (1 sampai … bebas)';
   $('#tSame').checked=!!w.tulipSame;$('#tSame').disabled=sel===0;
   $('#symPrev').innerHTML=symSvg(w.sym,w);
   $('#limWrap').hidden=!(w.sym==='batas'||w.sym==='batas_akhir');
@@ -1780,7 +1784,7 @@ function secPage(s,from,to,isLast,sumInside){
     const ic=icHtml(w);
     let tI=r.i;while(tI>0&&S.wps[tI].tulipSame)tI--;const tw=S.wps[tI],tr=C.rows[tI];
     const nsl=(ri===0&&w.nextStart)?'RS '+((w.rs&&w.rs.role==='finish'&&w.rs.n)?w.rs.n+1:s.stageNo)+' START':'';
-    const rsl=nsl?'<span class="rsl">'+nsl+'</span>':w.rs&&w.rs.role?'<span class="rsl">'+(w.rs.role==='tcstart'?('TC '+w.rs.n).trim()+' · RALLY START':w.rs.role==='tcfinish'?('TC '+w.rs.n).trim()+' · RALLY FINISH':w.rs.role==='liaison'?'LIAISON':w.rs.role==='regroup'?'REGROUPING':'RS '+(w.rs.n||1)+(w.rs.role==='finish'?' FINISH':' START'))+'</span>':'';
+    const rsl=nsl?'<span class="rsl">'+nsl+'</span>':w.rs&&w.rs.role?'<span class="rsl">'+(w.rs.role==='tcstart'?('TC '+w.rs.n).trim()+' · RALLY START':w.rs.role==='tcfinish'?('TC '+w.rs.n).trim()+' · RALLY FINISH':w.rs.role==='liaison'?'LIAISON'+(w.rs.to?' TO '+esc(w.rs.to):''):w.rs.role==='regroup'?'REGROUPING'+(w.rs.to?' '+esc(w.rs.to):''):'RS '+(w.rs.n||1)+(w.rs.role==='finish'?' FINISH':' START'))+'</span>':'';
     const co=w.showCoord?'<div class="co">'+coStr(w.lat)+'<br>'+coStr(w.lng)+'<br>ALT: '+esc(w.alt||'0')+' m</div>':'';
     const ts=comma(r.total).length>5?' s':'';
     return '<div class="rw"><div class="c-t'+ts+'">'+comma(r.total)+'</div><div class="c-p">'+comma(r.part)+'</div>'
@@ -2043,6 +2047,7 @@ function bind(){
       if(v==='tcfinish'&&(!w.sym||w.sym==='none'||w.sym==='tc'))w.sym='tc_finish';
     }
     drawEditor();update({keepEditor:false});};
+  $('#rsTo').oninput=e=>{const w=cur();if(w.rs&&(w.rs.role==='liaison'||w.rs.role==='regroup')){w.rs.to=e.target.value.slice(0,40);update({keepEditor:true});}};
   $('#rsNo').oninput=e=>{const w=cur();if(w.rs){const tc=w.rs.role==='tcstart'||w.rs.role==='tcfinish',v=parseInt(e.target.value);w.rs.n=isNaN(v)?(tc?'':1):Math.max(tc?0:1,v);}update({keepEditor:true});};
   $('#tSame').onchange=e=>{cur().tulipSame=e.target.checked;update({keepEditor:true});};
   $('#xsAdd').onclick=()=>{const w=cur();if(!w)return;w.xs=xsList(w);if(w.xs.length<4){w.xs.push({k:'rambu_hati',limit:'40'});if(!SYM.rambu_hati)w.xs[w.xs.length-1].k=Object.keys(SYM).find(k=>k!=='none'&&k!==w.sym);}drawXs();update({keepEditor:true});};
