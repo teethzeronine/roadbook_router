@@ -564,11 +564,13 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
             <label class="chk" style="margin-top:8px"><input id="sNextStart" type="checkbox"> WP ini juga langsung jadi <b>START RS berikutnya</b> (finish RS n = start RS n+1)</label>
             <label class="chk" style="margin-top:8px"><input id="sStage" type="checkbox"> Seksi ini berisi etape regularitas</label>
             <label class="f" style="margin-top:6px">Nama etape<input id="sStageName" type="text" placeholder="REGULARITY STAGE 1"></label>
+            <div id="phWrap">
             <h4>Halaman foto START – FINISH RS</h4>
-            <p class="hint">Foto dan keterangan muncul di halaman khusus sebelum seksi ini (muncul bila seksi berisi etape regularitas atau ada foto).</p>
+            <p class="hint">Foto dan keterangan hanya untuk seksi yang berisi etape regularitas (RS START → RS FINISH). Seksi dari TC START RALLY sampai RS START tidak memakai foto karena koordinat TC dilampirkan terpisah.</p>
             <div class="grid2">
               <div><div class="rsph" id="phSBox"></div><button class="btn small" id="phSBtn" type="button">Foto START RS…</button><button class="btn small" id="phSDel" type="button">Hapus</button><input id="phSFile" type="file" accept="image/*" hidden><label class="f" style="margin-top:4px">Keterangan START<input id="capS" type="text" placeholder="mis. depan Indomaret, sisi kiri jalan"></label></div>
               <div><div class="rsph" id="phFBox"></div><button class="btn small" id="phFBtn" type="button">Foto FINISH RS…</button><button class="btn small" id="phFDel" type="button">Hapus</button><input id="phFFile" type="file" accept="image/*" hidden><label class="f" style="margin-top:4px">Keterangan FINISH<input id="capF" type="text" placeholder="mis. tiang rambu, sisi kanan"></label></div>
+            </div>
             </div>
             <p class="hint">Awal dan akhir etape ditentukan simbol "Start tes regularitas" dan "Finish tes regularitas" pada WP di dalam seksi. Tanpa simbol itu, etape = seluruh seksi.</p>
           </div>
@@ -1629,7 +1631,7 @@ function drawEditor(){
     $('#sToTC').value=d.toTC==='-'?'kosong':(d.toTC||'');$('#sToName').value=d.toName||'';
     $('#sNextStart').checked=!!w.nextStart;$('#sStage').checked=!!d.stageOn;$('#sStageName').value=d.stageName||'';
     $('#sAllowed').value='';$('#sAvg').value='';
-    drawPh(d);
+    drawPh(d);{const sx=C.secs.find(x=>x.b===sel);const pw=$('#phWrap');if(pw)pw.hidden=!(sx&&sx.st);}
   }
   drawTulipPrev();drawSecInfo();
 }
@@ -1824,7 +1826,7 @@ function drawRoadbook(){
   if(m.pItin)pages.push(itinHTML());
   if(m.pLegend)pages.push(legendHTML());
   C.secs.forEach((s,si)=>{
-    {const d0=(S.wps[s.b]&&S.wps[s.b].sec)||{};if(m.pRS!==false&&(s.st||d0.phS||d0.phF))pages.push(rsHTML(s));}
+    {const d0=(S.wps[s.b]&&S.wps[s.b].sec)||{};if(m.pRS!==false&&s.st)pages.push(rsHTML(s));}
     const total=s.rows.length;
     for(let from=0;from<total;from+=5){
       const to=Math.min(total,from+5);
