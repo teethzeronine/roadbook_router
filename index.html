@@ -2055,6 +2055,9 @@ function bind(){
   $('#rsTo').oninput=e=>{const w=cur();if(w.rs&&(w.rs.role==='liaison'||w.rs.role==='regroup')){w.rs.to=e.target.value.slice(0,40);update({keepEditor:true});}};
   $('#rsNo').oninput=e=>{const w=cur();if(w.rs){const tc=w.rs.role==='tcstart'||w.rs.role==='tcfinish',v=parseInt(e.target.value);w.rs.n=isNaN(v)?(tc?'':1):Math.max(tc?0:1,v);}update({keepEditor:true});};
   $('#tSame').onchange=e=>{cur().tulipSame=e.target.checked;update({keepEditor:true});};
+  /* mengubah isi tulip WP yang bercentang "Tulip sama persis" otomatis melepas centang, supaya edit langsung tampil di roadbook */
+  $('#editor').addEventListener('input',e=>{const id=e.target&&e.target.id;if(!/^(tType|tAuto|tMedian|tExit|tExtra|tExitNo|tSide|tMedRiver|tUEnd)$/.test(id))return;const w=cur();if(w&&w.tulipSame){w.tulipSame=false;const c=$('#tSame');if(c)c.checked=false;toast('Centang "Tulip sama persis dengan WP sebelumnya" dilepas, karena tulip WP ini diedit.');}},true);
+  $('#editor').addEventListener('change',e=>{const id=e.target&&e.target.id;if(!/^(tType|tAuto|tMedian|tSide|tMedRiver|tUEnd)$/.test(id))return;const w=cur();if(w&&w.tulipSame){w.tulipSame=false;const c=$('#tSame');if(c)c.checked=false;toast('Centang "Tulip sama persis dengan WP sebelumnya" dilepas, karena tulip WP ini diedit.');}},true);
   $('#xsAdd').onclick=()=>{const w=cur();if(!w)return;w.xs=xsList(w);if(w.xs.length<4){w.xs.push({k:'rambu_hati',limit:'40'});if(!SYM.rambu_hati)w.xs[w.xs.length-1].k=Object.keys(SYM).find(k=>k!=='none'&&k!==w.sym);}drawXs();update({keepEditor:true});};
   $('#xsTxt').onclick=()=>{const w=cur();if(!w)return;w.xs=xsList(w);if(w.xs.length<4)w.xs.push({txt:''});drawXs();update({keepEditor:true});const i=$('#xsList .xtx:last-of-type');const L=document.querySelectorAll('#xsList .xtx');if(L.length){L[L.length-1].focus();L[L.length-1].select();}};
   $('#xsLogo').onclick=()=>$('#xsFile').click();
