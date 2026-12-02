@@ -465,6 +465,14 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
             <label class="f" id="rsNoWrap"><span id="rsNoLbl">Nomor RS (1 sampai … bebas)</span><input id="rsNo" class="num-in" type="number" min="0" step="1" value="1"></label>
             <label class="f" id="rsToWrap" hidden style="grid-column:1/-1"><span id="rsToLbl">Tujuan (ditulis setelah “LIAISON TO”)</span><input id="rsTo" type="text" maxlength="40" placeholder="mis. RS 2 START"></label>
           </div>
+          <div id="phWrap">
+            <h4>Foto START / FINISH RS (halaman foto RS)</h4>
+            <p class="hint">Foto dan keterangan disimpan di WP penanda ini sendiri: tidak perlu mencentang "Akhir seksi (TC)". Foto START muncul di WP START RS, foto FINISH di WP FINISH RS. Seksi TC START RALLY → RS START tidak memakai foto.</p>
+            <div class="grid2">
+              <div id="phSCol"><div class="rsph" id="phSBox"></div><button class="btn small" id="phSBtn" type="button">Foto START RS…</button><button class="btn small" id="phSDel" type="button">Hapus</button><input id="phSFile" type="file" accept="image/*" hidden><label class="f" style="margin-top:4px">Keterangan START<input id="capS" type="text" placeholder="mis. depan Indomaret, sisi kiri jalan"></label></div>
+              <div id="phFCol"><div class="rsph" id="phFBox"></div><button class="btn small" id="phFBtn" type="button">Foto FINISH RS…</button><button class="btn small" id="phFDel" type="button">Hapus</button><input id="phFFile" type="file" accept="image/*" hidden><label class="f" style="margin-top:4px">Keterangan FINISH<input id="capF" type="text" placeholder="mis. tiang rambu, sisi kanan"></label></div>
+            </div>
+            </div>
           <label class="chk" style="margin-top:6px"><input id="tSame" type="checkbox"> Tulip sama persis dengan WP sebelumnya</label>
         </div>
         <div id="xsList"></div>
@@ -564,14 +572,6 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
             <label class="chk" style="margin-top:8px"><input id="sNextStart" type="checkbox"> WP ini juga langsung jadi <b>START RS berikutnya</b> (finish RS n = start RS n+1)</label>
             <label class="chk" style="margin-top:8px"><input id="sStage" type="checkbox"> Seksi ini berisi etape regularitas</label>
             <label class="f" style="margin-top:6px">Nama etape<input id="sStageName" type="text" placeholder="REGULARITY STAGE 1"></label>
-            <div id="phWrap">
-            <h4>Halaman foto START – FINISH RS</h4>
-            <p class="hint">Foto dan keterangan hanya untuk seksi yang berisi etape regularitas (RS START → RS FINISH). Seksi dari TC START RALLY sampai RS START tidak memakai foto karena koordinat TC dilampirkan terpisah.</p>
-            <div class="grid2">
-              <div><div class="rsph" id="phSBox"></div><button class="btn small" id="phSBtn" type="button">Foto START RS…</button><button class="btn small" id="phSDel" type="button">Hapus</button><input id="phSFile" type="file" accept="image/*" hidden><label class="f" style="margin-top:4px">Keterangan START<input id="capS" type="text" placeholder="mis. depan Indomaret, sisi kiri jalan"></label></div>
-              <div><div class="rsph" id="phFBox"></div><button class="btn small" id="phFBtn" type="button">Foto FINISH RS…</button><button class="btn small" id="phFDel" type="button">Hapus</button><input id="phFFile" type="file" accept="image/*" hidden><label class="f" style="margin-top:4px">Keterangan FINISH<input id="capF" type="text" placeholder="mis. tiang rambu, sisi kanan"></label></div>
-            </div>
-            </div>
             <p class="hint">Awal dan akhir etape ditentukan simbol "Start tes regularitas" dan "Finish tes regularitas" pada WP di dalam seksi. Tanpa simbol itu, etape = seluruh seksi.</p>
           </div>
         </div>
@@ -1631,8 +1631,9 @@ function drawEditor(){
     $('#sToTC').value=d.toTC==='-'?'kosong':(d.toTC||'');$('#sToName').value=d.toName||'';
     $('#sNextStart').checked=!!w.nextStart;$('#sStage').checked=!!d.stageOn;$('#sStageName').value=d.stageName||'';
     $('#sAllowed').value='';$('#sAvg').value='';
-    drawPh(d);{const sx=C.secs.find(x=>x.b===sel);const pw=$('#phWrap');if(pw)pw.hidden=!(sx&&sx.st);}
+    
   }
+  drawPhWp(w);
   drawTulipPrev();drawSecInfo();
 }
 
@@ -1729,17 +1730,22 @@ function itinHTML(){
     +'<div class="note">hh:mm = waktu yang direkomendasikan. Jarak dalam km. Jam due dihitung dari jam start mobil 1 dan waktu diizinkan tiap seksi.</div></section>';
 }
 const dms=(v,pos,neg)=>{const h=v<0?neg:pos;v=Math.abs(v);const d=Math.floor(v),m=Math.floor((v-d)*60),s=((v-d)*60-m)*60;return d+'°'+String(m).padStart(2,'0')+"'"+s.toFixed(1).padStart(4,'0')+'"'+h;};
+const phKind=w=>{const r=w.rs&&w.rs.role,ns=!!w.nextStart;return{s:r==='start'||ns||w.sym==='start_rt',f:r==='finish'||ns||w.sym==='finish_rt'};};
 function drawPh(d){
   const set=(id,src)=>{const e=$(id);if(e)e.innerHTML=src?'<img alt="" src="'+src+'">':'Belum ada foto';};
   set('#phSBox',d.phS);set('#phFBox',d.phF);
   const a=$('#capS'),b=$('#capF');if(a&&document.activeElement!==a)a.value=d.capS||'';if(b&&document.activeElement!==b)b.value=d.capF||'';
 }
+function drawPhWp(w){
+  const k=phKind(w);$('#phWrap').hidden=!(k.s||k.f);$('#phSCol').hidden=!k.s;$('#phFCol').hidden=!k.f;
+  drawPh(w.rph||{});
+}
 function rsHTML(s){
-  const d=(S.wps[s.b]&&S.wps[s.b].sec)||{};
   const m=S.meta,dd=m.date?new Date(m.date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
   const si=s.st?s.st.si:0,ei=s.st?s.st.ei:s.rows.length-1;
   const rs0=s.rows[si],rs1=s.rows[ei],ws=S.wps[rs0.i],wf=S.wps[rs1.i];
   const len=s.st?s.st.len:s.total;
+  const d={phS:(ws.rph||{}).phS,capS:(ws.rph||{}).capS,phF:(wf.rph||{}).phF,capF:(wf.rph||{}).capF};
   const blk=(ttl,w,r,photo,cap)=>'<div class="blk"><h3><span>'+ttl+'</span><span>WP '+wpNoAt(s,s.rows.indexOf(r))+(w.name?' · '+esc(w.name):'')+'</span></h3>'
     +'<div class="ph">'+(photo?'<img alt="" src="'+photo+'">':'Foto belum diunggah')+'</div>'
     +'<div class="inf"><div><b>Latitude</b>'+w.lat.toFixed(6)+'<br>'+dms(w.lat,'N','S')+'</div><div><b>Longitude</b>'+w.lng.toFixed(6)+'<br>'+dms(w.lng,'E','W')+'</div>'
@@ -1844,9 +1850,18 @@ function applyZoom(){
   const z=v==='auto'?Math.max(0.3,Math.min(1,w/794)):parseFloat(v);
   $('#pages').style.setProperty('--z',z);
 }
+function migPh(){
+  if(S.meta.phv1)return;
+  C.secs.forEach(s=>{const d=(S.wps[s.b]&&S.wps[s.b].sec)||{};if(!s.st||!(d.phS||d.phF||d.capS||d.capF))return;
+    const a=S.wps[s.rows[s.st.si].i],b=S.wps[s.rows[s.st.ei].i];
+    if(d.phS||d.capS){a.rph=a.rph||{};if(d.phS&&!a.rph.phS)a.rph.phS=d.phS;if(d.capS&&!a.rph.capS)a.rph.capS=d.capS;}
+    if(d.phF||d.capF){b.rph=b.rph||{};if(d.phF&&!b.rph.phF)b.rph.phF=d.phF;if(d.capF&&!b.rph.capF)b.rph.capF=d.capF;}
+  });
+  S.meta.phv1=1;
+}
 function update(opts){
   opts=opts||{};
-  compute();drawMap();drawList();drawRoadbook();applyZoom();
+  compute();migPh();drawMap();drawList();drawRoadbook();applyZoom();
   if(opts.keepEditor){drawTulipPrev();drawSecInfo();}else drawEditor();
   save();
 }
@@ -2020,6 +2035,7 @@ function bind(){
 
   const cur=()=>S.wps[sel];
   const sec=()=>{const w=cur();return w.sec||(w.sec={});};
+  const rp=()=>{const w=cur();return w.rph||(w.rph={});};
   $('#eName').oninput=e=>{cur().name=e.target.value;update({keepEditor:true});};
   $('#xsList').onchange=e=>{const w=cur(),r=e.target.closest('.xs');if(!w||!r||e.target.dataset.f!=='k')return;w.xs[+r.dataset.i]={k:e.target.value,limit:'40'};drawXs();update({keepEditor:true});};
   $('#xsList').oninput=e=>{const w=cur(),r=e.target.closest('.xs');if(!w||!r)return;if(e.target.dataset.f==='txt'){w.xs[+r.dataset.i].txt=e.target.value.slice(0,120);r.querySelector('.prev').innerHTML='<b style="font-size:11px">Aa</b>';update({keepEditor:true});return;}if(e.target.dataset.f!=='limit')return;w.xs[+r.dataset.i].limit=e.target.value;r.querySelector('.prev').innerHTML=symSvg(w.xs[+r.dataset.i].k,{limit:e.target.value});update({keepEditor:true});};
@@ -2216,13 +2232,13 @@ function bind(){
   $('#sStageName').oninput=e=>{sec().stageName=e.target.value;update({keepEditor:true});};
   const phLoad=(fileId,key)=>{$(fileId).onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image();
     img.onload=()=>{const sc=Math.min(1,1100/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-      sec()[key]=c.toDataURL('image/jpeg',0.78);drawPh(sec());update({keepEditor:true});};img.onerror=()=>toast('Gambar tidak bisa dibaca.');img.src=URL.createObjectURL(f);};};
+      rp()[key]=c.toDataURL('image/jpeg',0.78);drawPh(rp());update({keepEditor:true});};img.onerror=()=>toast('Gambar tidak bisa dibaca.');img.src=URL.createObjectURL(f);};};
   phLoad('#phSFile','phS');phLoad('#phFFile','phF');
   $('#phSBtn').onclick=()=>$('#phSFile').click();$('#phFBtn').onclick=()=>$('#phFFile').click();
-  $('#phSDel').onclick=()=>{delete sec().phS;drawPh(sec());update({keepEditor:true});};
-  $('#phFDel').onclick=()=>{delete sec().phF;drawPh(sec());update({keepEditor:true});};
-  $('#capS').oninput=e=>{sec().capS=e.target.value;update({keepEditor:true});};
-  $('#capF').oninput=e=>{sec().capF=e.target.value;update({keepEditor:true});};
+  $('#phSDel').onclick=()=>{delete rp().phS;drawPh(rp());update({keepEditor:true});};
+  $('#phFDel').onclick=()=>{delete rp().phF;drawPh(rp());update({keepEditor:true});};
+  $('#capS').oninput=e=>{rp().capS=e.target.value;update({keepEditor:true});};
+  $('#capF').oninput=e=>{rp().capF=e.target.value;update({keepEditor:true});};
   $('#sNextStart').onchange=e=>{const w=cur();if(e.target.checked)w.nextStart=true;else delete w.nextStart;update({keepEditor:true});};
   $('#sStage').onchange=e=>{sec().stageOn=e.target.checked;update({keepEditor:true});};
   $('#sAllowed').oninput=e=>{const v=parseMS(e.target.value);sec().allowed=v>0?Math.round(v*60)/60:0;update({keepEditor:true});};
