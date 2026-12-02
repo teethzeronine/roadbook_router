@@ -1105,6 +1105,8 @@ function norm(j){
     if(Array.isArray(o.tulip.lights)&&o.tulip.lights.length&&!o.tulip._lm){(o.tulip.objs=o.tulip.objs||[]).push(...o.tulip.lights.filter(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])).map(q=>({k:'light',a:[q[0],q[1]]})));o.tulip.lights=[];}
     if(Array.isArray(o.tulip.lights))o.tulip.lights=o.tulip.lights.filter(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])).slice(0,12);else delete o.tulip.lights;
     return o;});
+  // Migrasi struktur seksi (sekali): RS FINISH tidak lagi otomatis jadi akhir seksi, jadi tanda "Akhir seksi (TC)" lama di WP RS FINISH dilepas
+  if(!j.meta.secv3){j.wps.forEach(w=>{if(w.rs&&w.rs.role==='finish'&&w.tc&&!w.nextStart)w.tc=false;});j.meta.secv3=1;}
   j.ref=j.ref||[];j.rec=j.rec||[];
   return j;
 }
@@ -1179,7 +1181,8 @@ function trackObjs(i,bin,w){
   out.push({k:'path',pts:pts,c:pts.length>3?'halus':'bulat',r:8,g:1});
   return out;}
 const numRole=r=>r==='start'||r==='finish'||r==='tcstart'||r==='tcfinish';
-const isBnd=w=>!!w&&(!!w.tc||!!(w.rs&&(w.rs.role==='start'||w.rs.role==='finish'||w.rs.role==='tcfinish')));
+// Batas seksi (TC ke TC): TC, RS START, FINISH RALLY, atau RS FINISH yang sekaligus START berikutnya. RS FINISH biasa hanya mengakhiri etape (RS distance), seksi lanjut (liaison) sampai start berikutnya.
+const isBnd=w=>!!w&&(!!w.tc||!!(w.rs&&(w.rs.role==='start'||w.rs.role==='tcfinish'||(w.rs.role==='finish'&&w.nextStart))));
 function compute(){
   const n=S.wps.length,dec=S.meta.dec;
   const part=[0],gcum=[0];let g=0;
@@ -1779,7 +1782,7 @@ function secPage(s,from,to,isLast,sumInside){
   const n=s.rows.length;
   const rowsHtml=s.rows.slice(from,to).map((r,k)=>{
     const ri=from+k,w=S.wps[r.i],cr=C.rows[r.i];
-    const stage=!!s.st;
+    const stage=!!s.st&&ri>=s.st.si&&ri<=s.st.ei;   // abu-abu hanya untuk baris di dalam etape (START sampai FINISH RS); rute liaison tetap putih
     const auto=w.noAuto?'':autoNote(w,cr);
     const ic=icHtml(w);
     let tI=r.i;while(tI>0&&S.wps[tI].tulipSame)tI--;const tw=S.wps[tI],tr=C.rows[tI];
@@ -1795,7 +1798,7 @@ function secPage(s,from,to,isLast,sumInside){
   const nextRow=s.rows[to];
   const nd=nextRow?comma(nextRow.part):comma(0);
   const dg=nextRow?dgOf(S.wps[nextRow.i]):0;
-  const stg=s.st?'<div class="stg"><div class="sp"><small>SPECIAL STAGE</small><b>'+s.stageNo+'</b></div><div class="sn"><b>'+esc(s.stageName)+'</b><b>'+s.st.len.toFixed(2)+'km</b></div></div>':'<div class="stg"><div class="sn"><b>LIAISON</b><b>'+s.total.toFixed(2)+'km</b></div></div>';
+  const stg=s.st?'<div class="stg"><div class="sp"><small>SPECIAL STAGE</small><b>'+s.stageNo+'</b></div><div class="sn"><b>'+esc(s.stageName)+'</b><b>'+s.st.len.toFixed(2)+'km</b></div></div>':'<div class="stg"></div>';   // seksi tanpa etape: kotak dikosongkan (keterangan LIAISON hanya di kolom Information, manual)
   return '<section class="pg">'
     +'<div class="hd">'
     +'<div><div class="ln"><span>'+(S.meta.hideTc?'From':'From TC')+'</span>'+(S.meta.hideTc?'':'<b class="tcn">'+esc(s.fromTC)+'</b>')+'<b class="nm">'+esc(s.fromName)+'</b></div><div class="ln"><span>'+(S.meta.hideTc?'To':'To TC')+'</span>'+(S.meta.hideTc?'':'<b class="tcn">'+esc(s.toTC)+'</b>')+'<b class="nm">'+esc(s.toName)+'</b></div></div>'
