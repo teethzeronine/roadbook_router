@@ -564,6 +564,7 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
 
         <div id="secBox">
           <label class="chk"><input id="sTc" type="checkbox"> Akhir seksi (TC) di WP ini</label>
+          <p class="hint" id="sTcNote" hidden>WP ini bertanda RS FINISH, jadi tidak memotong seksi: jarak total dan partial tetap menyambung lewat liaison sampai RS START berikutnya. Foto START/FINISH RS diisi di bagian "Foto START / FINISH RS" di atas, tidak perlu mencentang akhir seksi.</p>
           <div id="secFields" hidden>
             <p class="hint" id="secTotal"></p>
             <div class="grid3" style="margin-top:6px">
@@ -1116,6 +1117,7 @@ function norm(j){
     if(Array.isArray(o.tulip.lights))o.tulip.lights=o.tulip.lights.filter(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])).slice(0,12);else delete o.tulip.lights;
     return o;});
   // Migrasi struktur seksi (sekali): RS FINISH tidak lagi otomatis jadi akhir seksi, jadi tanda "Akhir seksi (TC)" lama di WP RS FINISH dilepas
+  j.wps.forEach(w=>{if(w.rs&&w.rs.role==='finish'&&w.tc&&!w.nextStart)w.tc=false;});
   if(!j.meta.secv3){j.wps.forEach(w=>{if(w.rs&&w.rs.role==='finish'&&w.tc&&!w.nextStart)w.tc=false;});j.meta.secv3=1;}
   j.ref=j.ref||[];j.rec=j.rec||[];
   return j;
@@ -1192,7 +1194,8 @@ function trackObjs(i,bin,w){
   return out;}
 const numRole=r=>r==='start'||r==='finish'||r==='tcstart'||r==='tcfinish';
 // Batas seksi (TC ke TC): TC, RS START, FINISH RALLY, atau RS FINISH yang sekaligus START berikutnya. RS FINISH biasa hanya mengakhiri etape (RS distance), seksi lanjut (liaison) sampai start berikutnya.
-const isBnd=w=>!!w&&(!!w.tc||!!(w.rs&&(w.rs.role==='start'||w.rs.role==='tcfinish'||(w.rs.role==='finish'&&w.nextStart))));
+const tcCut=w=>!!w&&!!w.tc&&!(w.rs&&w.rs.role==='finish'&&!w.nextStart);   // RS FINISH biasa tidak memotong seksi (liaison tetap menyambung sampai RS START berikutnya)
+const isBnd=w=>!!w&&(tcCut(w)||!!(w.rs&&(w.rs.role==='start'||w.rs.role==='tcfinish'||(w.rs.role==='finish'&&w.nextStart))));
 function compute(){
   const n=S.wps.length,dec=S.meta.dec;
   const part=[0],gcum=[0];let g=0;
@@ -1535,7 +1538,7 @@ function select(i,pan){
 function drawList(){
   const el=$('#wplist');
   if(!S.wps.length){el.innerHTML='<p class="empty">Klik jalan di peta untuk menambah WP pertama.</p>';$('#totals').textContent='';return;}
-  el.innerHTML=C.rows.map((r,i)=>'<button type="button" class="wpitem'+(i===sel?' sel':'')+'" data-i="'+i+'"><span class="num">'+(i+1)+'</span><span class="nm">'+esc(wpName(i))+(S.wps[i].tc?' · TC':isBnd(S.wps[i])?' · RS':'')+((C.secs.find(x=>x.b===i)||{}).noTime?' ⚠':'')+'</span><span class="ic">'+symSvg(S.wps[i].sym,S.wps[i])+'</span><span class="km">'+fmtKm(r.cum)+'</span></button>').join('');
+  el.innerHTML=C.rows.map((r,i)=>'<button type="button" class="wpitem'+(i===sel?' sel':'')+'" data-i="'+i+'"><span class="num">'+(i+1)+'</span><span class="nm">'+esc(wpName(i))+(tcCut(S.wps[i])?' · TC':isBnd(S.wps[i])?' · RS':'')+((C.secs.find(x=>x.b===i)||{}).noTime?' ⚠':'')+'</span><span class="ic">'+symSvg(S.wps[i].sym,S.wps[i])+'</span><span class="km">'+fmtKm(r.cum)+'</span></button>').join('');
   $('#totals').textContent=S.wps.length+' WP · '+C.secs.length+' seksi · '+fmtKm(C.total)+' km';
 }
 const selState={i:null};let syncPropsFn=()=>{};
@@ -1628,9 +1631,11 @@ function drawEditor(){
   $('#exitNoWrap').hidden=w.tulip.type!=='bundaran';
   const sc=$('#sTc');
   $('#secBox').hidden=sel===0;
-  const autoB=!w.tc&&isBnd(w);
+  const autoB=!tcCut(w)&&isBnd(w);
+  const finLock=!!(w.rs&&w.rs.role==='finish'&&!w.nextStart&&!last);
   sc.checked=isBnd(w)||last;
-  sc.disabled=last||autoB;
+  sc.disabled=last||autoB||finLock;
+  {const nt=$('#sTcNote');if(nt){nt.hidden=!finLock;}}
   const isEnd=sel>0&&(isBnd(w)||last);
   $('#secFields').hidden=!isEnd;
   if(isEnd){
