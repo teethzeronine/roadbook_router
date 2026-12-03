@@ -478,6 +478,7 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
             <label class="f" id="rsToWrap" hidden style="grid-column:1/-1"><span id="rsToLbl">Tujuan (ditulis setelah “LIAISON TO”)</span><input id="rsTo" type="text" maxlength="40" placeholder="mis. RS 2 START"></label>
           </div>
           <div id="phWrap">
+            <label class="f" style="margin-bottom:6px">Lokasi RS di itinerary (kolom LOCATION: titik start dan finish RS)<input id="itLoc" type="text" maxlength="120" placeholder='mis. "BCA" - POHON DIANTARA PINTU MASUK MALL'></label>
             <h4>Foto START / FINISH RS (halaman foto RS)</h4>
             <p class="hint">Foto dan keterangan disimpan di WP penanda ini sendiri: tidak perlu mencentang "Akhir seksi (TC)". Foto START muncul di WP START RS, foto FINISH di WP FINISH RS. Seksi TC START RALLY → RS START tidak memakai foto.</p>
             <div class="grid2">
@@ -1749,7 +1750,7 @@ function itinHTML(){
     const rsd=s.st?s.st.len:0,li=Number((s.total-rsd).toFixed(S.meta.dec));
     if(s.st){
       const fw=S.wps[s.rows[s.st.ei].i],sw=S.wps[s.rows[s.st.si].i];
-      const nm=(fw&&fw.name)||(sw&&sw.name)||s.stageName;
+      const nm=(sw&&sw.itLoc)||(fw&&fw.itLoc)||(fw&&fw.name)||(sw&&sw.name)||s.stageName;
       rows+=row(['RS '+s.stageNo,esc(nm),comma(rsd),'','','',''],'rsr',{loc:'loc'});
     }
     t+=s.allowed*60;
@@ -1777,6 +1778,7 @@ function drawPh(d){
 function drawPhWp(w){
   const k=phKind(w);$('#phWrap').hidden=!(k.s||k.f);$('#phSCol').hidden=!k.s;$('#phFCol').hidden=!k.f;
   drawPh(w.rph||{});
+  {const il=$('#itLoc');if(il&&document.activeElement!==il)il.value=w.itLoc||'';}
 }
 function rsHTML(s){
   const m=S.meta,dd=m.date?new Date(m.date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
@@ -2280,6 +2282,7 @@ function bind(){
   $('#capS').oninput=e=>{rp().capS=e.target.value;update({keepEditor:true});};
   $('#capF').oninput=e=>{rp().capF=e.target.value;update({keepEditor:true});};
   $('#sNextStart').onchange=e=>{const w=cur();if(e.target.checked)w.nextStart=true;else delete w.nextStart;update({keepEditor:true});};
+  $('#itLoc').oninput=e=>{const w=cur();const v=e.target.value;if(v.trim())w.itLoc=v;else delete w.itLoc;drawRoadbook();applyZoom();save();};
   $('#sItSec').onchange=e=>{const w=cur();if(e.target.checked)w.itSec=true;else delete w.itSec;update({keepEditor:true});};
   $('#sStage').onchange=e=>{sec().stageOn=e.target.checked;update({keepEditor:true});};
   $('#sAllowed').oninput=e=>{const v=parseMS(e.target.value);sec().allowed=v>0?Math.round(v*60)/60:0;update({keepEditor:true});};
