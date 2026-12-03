@@ -565,6 +565,7 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
         <div id="secBox">
           <label class="chk"><input id="sTc" type="checkbox"> Akhir seksi (TC) di WP ini</label>
           <p class="hint" id="sTcNote" hidden>WP ini bertanda RS FINISH, jadi tidak memotong seksi: jarak total dan partial tetap menyambung lewat liaison sampai RS START berikutnya. Foto START/FINISH RS diisi di bagian "Foto START / FINISH RS" di atas, tidak perlu mencentang akhir seksi.</p>
+          <label class="chk" id="nsWrap" style="margin-top:6px" hidden><input id="sNextStart" type="checkbox"> WP ini juga langsung jadi <b>START RS berikutnya</b> (finish RS n = start RS n+1; WP ini lalu menjadi akhir seksi)</label>
           <div id="secFields" hidden>
             <p class="hint" id="secTotal"></p>
             <div class="grid3" style="margin-top:6px">
@@ -578,7 +579,6 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
               <div class="warnbox" id="sTimeWarn" hidden style="grid-column:1/-1">⚠ Waktu diizinkan seksi ini belum diisi. Angka waktu dan rata-rata di roadbook hanya perkiraan (merah, bertanda !).</div>
               <label class="f">Rata-rata (km/jam)<input id="sAvg" class="num-in" type="number" min="1" step="0.01"></label>
             </div>
-            <label class="chk" style="margin-top:8px"><input id="sNextStart" type="checkbox"> WP ini juga langsung jadi <b>START RS berikutnya</b> (finish RS n = start RS n+1)</label>
             <label class="chk" style="margin-top:8px"><input id="sStage" type="checkbox"> Seksi ini berisi etape regularitas</label>
             <label class="f" style="margin-top:6px">Nama etape<input id="sStageName" type="text" placeholder="REGULARITY STAGE 1"></label>
             <p class="hint">Awal dan akhir etape ditentukan simbol "Start tes regularitas" dan "Finish tes regularitas" pada WP di dalam seksi. Tanpa simbol itu, etape = seluruh seksi.</p>
@@ -1636,6 +1636,7 @@ function drawEditor(){
   sc.checked=isBnd(w)||last;
   sc.disabled=last||autoB||finLock;
   {const nt=$('#sTcNote');if(nt){nt.hidden=!finLock;}}
+  {const nw=$('#nsWrap');if(nw){const fin=!!(w.rs&&w.rs.role==='finish');nw.hidden=!(fin||sel>0&&(isBnd(w)||last));$('#sNextStart').checked=!!w.nextStart;}}
   const isEnd=sel>0&&(isBnd(w)||last);
   $('#secFields').hidden=!isEnd;
   if(isEnd){
