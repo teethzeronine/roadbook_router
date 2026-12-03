@@ -563,8 +563,7 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
         </details>
 
         <div id="secBox">
-          <label class="chk"><input id="sTc" type="checkbox"> Akhir seksi (TC) di WP ini</label>
-          <p class="hint" id="sTcNote" hidden>WP ini bertanda RS FINISH, jadi tidak memotong seksi: jarak total dan partial tetap menyambung lewat liaison sampai RS START berikutnya. Foto START/FINISH RS diisi di bagian "Foto START / FINISH RS" di atas, tidak perlu mencentang akhir seksi.</p>
+          <label class="chk" id="sTcLbl"><input id="sTc" type="checkbox"> Akhir seksi (TC) di WP ini</label>
           <label class="chk" id="nsWrap" style="margin-top:6px" hidden><input id="sNextStart" type="checkbox"> WP ini juga langsung jadi <b>START RS berikutnya</b> (finish RS n = start RS n+1; WP ini lalu menjadi akhir seksi)</label>
           <div id="secFields" hidden>
             <p class="hint" id="secTotal"></p>
@@ -1635,7 +1634,7 @@ function drawEditor(){
   const finLock=!!(w.rs&&w.rs.role==='finish'&&!w.nextStart&&!last);
   sc.checked=isBnd(w)||last;
   sc.disabled=last||autoB||finLock;
-  {const nt=$('#sTcNote');if(nt){nt.hidden=!finLock;}}
+  $('#sTcLbl').hidden=finLock;
   {const nw=$('#nsWrap');if(nw){const fin=!!(w.rs&&w.rs.role==='finish');nw.hidden=!(fin||sel>0&&(isBnd(w)||last));$('#sNextStart').checked=!!w.nextStart;}}
   const isEnd=sel>0&&(isBnd(w)||last);
   $('#secFields').hidden=!isEnd;
