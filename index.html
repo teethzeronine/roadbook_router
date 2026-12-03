@@ -278,7 +278,10 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
 .itin .leg{display:flex;justify-content:space-between;background:#111;color:#fff;font-weight:700;font-size:4.2mm;padding:2mm 3mm;margin-top:4mm}
 .itin table{width:100%;border-collapse:collapse;font-size:3.1mm;margin-top:3mm}
 .itin th{font-size:2.7mm;font-weight:700;padding:1.4mm;border-bottom:.3mm solid #111;text-align:center;line-height:1.2}
-.itin td{padding:1.8mm 1.4mm;border-bottom:.3mm solid #999;text-align:center}
+.itin td{padding:1.8mm 1.4mm;border:.25mm solid #333;text-align:center}
+.itin th{border:.25mm solid #333;background:#d9d9d9}
+.itin td.locr{text-align:right;font-weight:700}
+.itin tr.legt td{background:#ffff00;font-weight:700;border-top:.3mm solid #111}
 .itin td.loc{text-align:left;font-weight:700;font-style:italic}
 .itin td.due{background:#e8e2d0;font-weight:700}
 .itin tr.tot td{background:#b9cfe6;font-weight:700;border-top:.3mm solid #111}
@@ -413,7 +416,8 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
         <div class="grid2">
           <label class="f">Tanggal<input id="mDate" type="date"></label>
           <label class="f">Hari ke<input id="mDay" class="num-in" type="number" min="1" step="1"></label>
-          <label class="f">Jam start mobil 1<input id="mStart" class="num-in" type="text" inputmode="numeric" placeholder="10:00:00"></label>
+          <label class="f">Jam start gate (kolom due)<input id="mStart" class="num-in" type="text" inputmode="numeric" placeholder="10:00:00"></label>
+          <label class="f">Kolom due di itinerary<select id="mCar"><option value="first">1st car due (mobil 1)</option><option value="zero">Zero car due</option></select></label>
           <label class="f">Pembulatan jarak
             <select id="mDec"><option value="2">0,01 km (10 m)</option><option value="3">0,001 km (1 m)</option><option value="1">0,1 km (100 m)</option></select>
           </label>
@@ -579,6 +583,7 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
               <label class="f">Rata-rata (km/jam)<input id="sAvg" class="num-in" type="number" min="1" step="0.01"></label>
             </div>
             <label class="chk" style="margin-top:8px"><input id="sStage" type="checkbox"> Seksi ini berisi etape regularitas</label>
+            <label class="chk" style="margin-top:8px"><input id="sItSec" type="checkbox"> Akhir <b>SECTION</b> di tabel itinerary (TOTAL SECTION dihitung sampai WP ini)</label>
             <label class="f" style="margin-top:6px">Nama etape<input id="sStageName" type="text" placeholder="REGULARITY STAGE 1"></label>
             <p class="hint">Awal dan akhir etape ditentukan simbol "Start tes regularitas" dan "Finish tes regularitas" pada WP di dalam seksi. Tanpa simbol itu, etape = seluruh seksi.</p>
           </div>
@@ -1642,7 +1647,7 @@ function drawEditor(){
     const d=w.sec||{};
     $('#sFromTC').value=d.fromTC==='-'?'kosong':(d.fromTC||'');$('#sFromName').value=d.fromName||'';
     $('#sToTC').value=d.toTC==='-'?'kosong':(d.toTC||'');$('#sToName').value=d.toName||'';
-    $('#sNextStart').checked=!!w.nextStart;$('#sStage').checked=!!d.stageOn;$('#sStageName').value=d.stageName||'';
+    $('#sNextStart').checked=!!w.nextStart;$('#sStage').checked=!!d.stageOn;$('#sItSec').checked=!!w.itSec;$('#sStageName').value=d.stageName||'';
     $('#sAllowed').value='';$('#sAvg').value='';
     
   }
@@ -1729,18 +1734,38 @@ function coverHTML(){
 function itinHTML(){
   const m=S.meta;
   const d=m.date?new Date(m.date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
-  let t=parseHMS(m.start),totAll=0,totMin=0,totRS=0,totLi=0;
+  const car=m.itCar==='zero'?'zero':'first';
+  const hT=min=>{const sc=Math.max(0,Math.round(min*60));return Math.floor(sc/3600)+':'+String(Math.floor(sc%3600/60)).padStart(2,'0')+':'+String(sc%60).padStart(2,'0');};
+  const lbl=n=>{let x=/^RS\s*(\d+)\s*START$/i.exec(n);if(x)return 'Start RS '+x[1];x=/^RS\s*(\d+)\s*FINISH$/i.exec(n);if(x)return 'Finish RS '+x[1];return n;};
+  const blockEnd=(s,last)=>{if(last)return true;const w=S.wps[s.b];return !w||!!w.itSec||!!(w.rs&&w.rs.role==='tcfinish');};   // satu LEG bisa berisi beberapa SECTION; akhir SECTION ditandai di WP
+  let t=parseHMS(m.start);
   const first=C.secs[0];
-  let rows='<tr><td>0</td><td class="loc">'+esc(first.fromName)+'</td><td></td><td></td><td></td><td></td><td class="due">'+hms(t%86400).slice(0,5)+'</td></tr>';
-  C.secs.forEach(s=>{
+  const f=(x)=>comma(Number(x.toFixed(S.meta.dec)));
+  const cells=(a)=>a.map((c,k)=>'<td'+(k===1&&a._cls?' class="'+a._cls+'"':'')+(k===6&&a._due?' class="due"':'')+'>'+c+'</td>').join('');
+  const row=(a,cls,opt)=>{opt=opt||{};return '<tr'+(cls?' class="'+cls+'"':'')+'>'+a.map((c,k)=>'<td'+(k===1&&opt.loc?' class="'+opt.loc+'"':(k===6&&opt.due?' class="due"':''))+'>'+c+'</td>').join('')+'</tr>';};
+  let rows=row(['',esc(first.fromName),'','','','',hms(t%86400).slice(0,5)],'',{loc:'loc',due:1});
+  let bRS=0,bLi=0,bTo=0,bMin=0,aRS=0,aLi=0,aTo=0,aMin=0,bn=0;
+  C.secs.forEach((s,si)=>{
     const rsd=s.st?s.st.len:0,li=Number((s.total-rsd).toFixed(S.meta.dec));
-    t+=s.allowed*60;totAll+=s.total;totMin+=s.allowed;totRS+=rsd;totLi+=li;
-    rows+='<tr><td>'+(s.idx+1)+'</td><td class="loc">'+esc(s.toName)+(s.st?' <small>('+esc(s.stageName)+')</small>':'')+'</td><td>'+(s.st?comma(rsd):'')+'</td><td>'+comma(li)+'</td><td>'+comma(s.total)+'</td><td>'+fmtHM(s.allowed)+'</td><td class="due">'+hms(t%86400).slice(0,5)+'</td></tr>';
+    if(s.st){
+      const fw=S.wps[s.rows[s.st.ei].i],sw=S.wps[s.rows[s.st.si].i];
+      const nm=(fw&&fw.name)||(sw&&sw.name)||s.stageName;
+      rows+=row(['RS '+s.stageNo,esc(nm),comma(rsd),'','','',''],'rsr',{loc:'loc'});
+    }
+    t+=s.allowed*60;
+    rows+=row(['',esc(lbl(s.toName)),'',comma(li),comma(s.total),hT(s.allowed),hms(t%86400).slice(0,5)],'endr',{loc:'locr',due:1});
+    bRS+=rsd;bLi+=li;bTo+=s.total;bMin+=s.allowed;
+    if(blockEnd(s,si===C.secs.length-1)){
+      bn++;
+      rows+=row(['','TOTAL SECTION '+bn,f(bRS),f(bLi),f(bTo),hT(bMin),''],'tot',{loc:'loc'});
+      aRS+=bRS;aLi+=bLi;aTo+=bTo;aMin+=bMin;bRS=bLi=bTo=bMin=0;
+    }
   });
-  rows+='<tr class="tot"><td></td><td class="loc">Total</td><td>'+comma(totRS)+'</td><td>'+comma(totLi)+'</td><td>'+comma(totAll)+'</td><td>'+fmtHM(totMin)+'</td><td></td></tr>';
+  rows+=row(['','LEG 1 TOTAL',f(aRS),f(aLi),f(aTo),hT(aMin),''],'legt',{loc:'loc'});
+  const dueH=car==='zero'?'ZERO CAR<br>DUE':'1ST CAR<br>DUE';
   return '<section class="pg itin"><div class="hdr">ITINERARY</div><div class="leg"><span>LEG 1</span><span>'+esc(d)+'</span></div>'
-    +'<table><thead><tr><th>TC</th><th style="text-align:left">Lokasi</th><th>RS<br>jarak</th><th>Liaison<br>jarak</th><th>Total<br>jarak</th><th>Target<br>waktu</th><th>Mobil 1<br>due</th></tr></thead><tbody>'+rows+'</tbody></table>'
-    +'<div class="note">hh:mm = waktu yang direkomendasikan. Jarak dalam km. Jam due dihitung dari jam start mobil 1 dan waktu diizinkan tiap seksi.</div></section>';
+    +'<table><thead><tr><th>TC</th><th>LOCATION</th><th>RS dist.</th><th>LIAISON<br>dist.</th><th>Total dist.</th><th>target time</th><th>'+dueH+'</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    +'<div class="note">Jarak dalam km. Target time = waktu diizinkan seksi (jam:menit:detik). Total dist. pada baris Start RS = jarak RS sebelumnya ditambah liaison. Jam due dihitung dari jam start gate dan waktu diizinkan tiap seksi.</div></section>';
 }
 const dms=(v,pos,neg)=>{const h=v<0?neg:pos;v=Math.abs(v);const d=Math.floor(v),m=Math.floor((v-d)*60),s=((v-d)*60-m)*60;return d+'°'+String(m).padStart(2,'0')+"'"+s.toFixed(1).padStart(4,'0')+'"'+h;};
 const phKind=w=>{const r=w.rs&&w.rs.role,ns=!!w.nextStart;return{s:r==='start'||ns||w.sym==='start_rt',f:r==='finish'||ns||w.sym==='finish_rt'};};
@@ -1964,7 +1989,7 @@ function syncMeta(){
   $('#evName').value=m.name;
   $('#mDate').value=m.date||'';
   $('#mDay').value=m.day||1;
-  $('#mStart').value=m.start;
+  $('#mStart').value=m.start;$('#mCar').value=m.itCar==='zero'?'zero':'first';
   $('#mDec').value=String(m.dec);
   $('#mFuel').value=m.fuel;
   $('#mHand').value=m.hand||'L';
@@ -2011,6 +2036,7 @@ function bind(){
   mb('#mFuel','fuel',v=>v===''?'':Number(v));
   $('#mStart').onchange=e=>{S.meta.start=hms(parseHMS(e.target.value));e.target.value=S.meta.start;update({keepEditor:true});};
   $('#mHand').onchange=e=>{S.meta.hand=e.target.value;save();};
+  $('#mCar').onchange=e=>{S.meta.itCar=e.target.value;drawRoadbook();applyZoom();save();};
   $('#mDec').onchange=e=>{S.meta.dec=+e.target.value;update({keepEditor:true});};
   $('#snapMax').value=String(snapMax);
   $('#snapMax').onchange=e=>{snapMax=+e.target.value;try{localStorage.setItem('roadbook-snap',String(snapMax));}catch(x){}};
@@ -2254,6 +2280,7 @@ function bind(){
   $('#capS').oninput=e=>{rp().capS=e.target.value;update({keepEditor:true});};
   $('#capF').oninput=e=>{rp().capF=e.target.value;update({keepEditor:true});};
   $('#sNextStart').onchange=e=>{const w=cur();if(e.target.checked)w.nextStart=true;else delete w.nextStart;update({keepEditor:true});};
+  $('#sItSec').onchange=e=>{const w=cur();if(e.target.checked)w.itSec=true;else delete w.itSec;update({keepEditor:true});};
   $('#sStage').onchange=e=>{sec().stageOn=e.target.checked;update({keepEditor:true});};
   $('#sAllowed').oninput=e=>{const v=parseMS(e.target.value);sec().allowed=v>0?Math.round(v*60)/60:0;update({keepEditor:true});};
   $('#sAvg').oninput=e=>{
