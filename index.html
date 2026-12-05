@@ -399,6 +399,7 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
             <option value="lurus">Garis lurus (tidak mengikuti jalan)</option>
           </select>
         </label>
+        <label style="display:flex;gap:6px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="segMode"> Gambar bundaran / putar balik dari ruas MENUJU WP ini (WP sebelumnya → WP ini)</label>
         <label class="f" style="margin-top:6px">Jarak tempel ke jalur GPX (mode GPX)
           <select id="snapMax">
             <option value="150">150 m</option>
@@ -1187,12 +1188,28 @@ function findRing(P){
   }
   return best;
 }
-function roundObjs(i,bin,w){
-  const n=S.wps.length,W=[w.lat,w.lng];if(i<=0||i>=n-1||bin==null)return null;
+const startBrg=p=>{for(let k=1;k<p.length;k++)if(hav(p[0],p[k])>=12)return brg(p[0],p[k]);return brg(p[0],p[p.length-1]);};
+const uShape=sd=>{const x=v=>75+sd*v;return [{k:'path',pts:[[x(-13),92],[x(-13),60],[x(-13),38],[x(-9),27],[x(0),22],[x(9),27],[x(13),38],[x(13),55],[x(13),72]],c:'halus',r:8,g:1}];};
+// Mode "ruas": tulip WP menggambar bundaran / putar balik yang dilalui DARI WP sebelumnya SAMPAI WP ini.
+function segObjs(i,w){
+  if(i<=0)return null;
+  const seg=pathOf(i),ring=roundObjs(i,null,w,seg);if(ring)return ring;
+  const P=sampleLine(walkPath(seg,true,450),3),hd=k=>brg(P[k-4],P[k]);
+  for(let k=P.length-1;k>=8;k--){
+    for(let j=k-4;j>=4&&j>=k-25;j--){
+      if(Math.abs(norm180(hd(k)-hd(j)))>=155){const side=norm180(brg(P[j-4],P[k])-hd(j));return uShape(side<0?-1:1);}
+    }
+  }
+  return null;
+}
+function roundObjs(i,bin,w,seg){
+  const n=S.wps.length,W=seg?seg[0]:[w.lat,w.lng];if(!seg&&(i<=0||i>=n-1||bin==null))return null;
+  if(seg)bin=startBrg(seg);
   let ahead=[];for(let k=i+1;k<n&&k<=i+3;k++)ahead=ahead.concat(pathOf(k));
-  const path=sampleLine(walkPath(pathOf(i),true,45).concat(walkPath(ahead,false,320).slice(1)),3);
+  const path=sampleLine(seg?walkPath(seg,true,450):walkPath(pathOf(i),true,45).concat(walkPath(ahead,false,320).slice(1)),3);
   const m=q=>{const d=hav(W,q),a=rad(brg(W,q)-bin);return d<.5?[0,0]:[d*Math.sin(a),d*Math.cos(a)];};
   const P=path.map(m),ring=findRing(P);if(!ring)return null;
+  if(seg&&ring.f.R<9)return null;   // lengkung sekecil ini adalah putar balik, bukan bundaran
   const f=ring.f;let end=ring.end;   // potong sekitar 20 m setelah keluar lingkar
   while(end<P.length&&Math.hypot(P[end-1][0]-f.xc,P[end-1][1]-f.yc)<f.R*2.7)end++;
   // WP boleh jauh sebelum bundaran: lingkar digambar kecil (radius maks 13), jalan masuk/keluar tetap terlihat
@@ -1222,20 +1239,20 @@ function roundObjs(i,bin,w){
   return out;
 }
 function trackObjs(i,bin,w){
-  if(w.tulip.type==='bundaran'){const o=roundObjs(i,bin,w);if(o)return o;}
+  if(S.meta.seg){const o=segObjs(i,w);if(o)return o;}
+  if(!S.meta.seg&&w.tulip.type==='bundaran'){const o=roundObjs(i,bin,w);if(o)return o;}
   const n=S.wps.length,W=[w.lat,w.lng];
   if(i<=0&&i>=n-1)return null;
   const b0=bin!=null?bin:0,m=q=>{const d=hav(W,q),a=rad(brg(W,q)-b0);return d<.5?[0,0]:[d*Math.sin(a),d*Math.cos(a)];};
   const before=i>0?walkPath(pathOf(i),true,35):null;
   let ahead=[];for(let k=i+1;k<n&&k<=i+3;k++)ahead=ahead.concat(pathOf(k));
   // Putar balik: rute menuju WP berikutnya berbalik arah (>=155°), sampai 300 m di depan
-  if(i>0&&i<n-1&&w.tulip.type!=='bundaran'){
+  if(!S.meta.seg&&i>0&&i<n-1&&w.tulip.type!=='bundaran'){
     const P=sampleLine(walkPath(pathOf(i+1),false,300),3).map(m);
     const rg=findRing(P);if(!rg||rg.f.R<9)for(let k=4;k<P.length;k++){
       const a=deg(Math.atan2(P[k][0]-P[k-4][0],P[k][1]-P[k-4][1]));
       if(Math.hypot(P[k][0]-P[k-4][0],P[k][1]-P[k-4][1])>6&&Math.abs(norm180(a))>=155){
-        const sd=P[k][0]<0?-1:1,x=v=>75+sd*v;   // sisi jalur balik sesuai peta
-        return [{k:'path',pts:[[x(-13),92],[x(-13),60],[x(-13),38],[x(-9),27],[x(0),22],[x(9),27],[x(13),38],[x(13),55],[x(13),72]],c:'halus',r:8,g:1}];
+        return uShape(P[k][0]<0?-1:1);
       }
     }
   }
@@ -2059,7 +2076,7 @@ function syncMeta(){
   $('#mRoad').value=m.road;
   $('#mWarn').value=m.warning;
   $('#mPrep').value=m.prepared;
-  $('#mode').value=m.mode||'osrm';
+  $('#mode').value=m.mode||'osrm';$('#segMode').checked=!!m.seg;
   $('#pCover').checked=!!m.pCover;
   $('#pItin').checked=!!m.pItin;
   $('#pLegend').checked=!!m.pLegend;$('#pRS').checked=m.pRS!==false;$('#pHideTc').checked=!!m.hideTc;
@@ -2101,6 +2118,7 @@ function bind(){
   $('#mDec').onchange=e=>{S.meta.dec=+e.target.value;update({keepEditor:true});};
   $('#snapMax').value=String(snapMax);
   $('#snapMax').onchange=e=>{snapMax=+e.target.value;try{localStorage.setItem('roadbook-snap',String(snapMax));}catch(x){}};
+  $('#segMode').onchange=e=>{S.meta.seg=e.target.checked;update();};
   $('#mode').onchange=e=>{S.meta.mode=e.target.value;save();if(e.target.value==='gpx'&&!S.ref.length)toast('Impor GPX dulu agar jalur bisa diikuti.');};
   $('#pHideTc').onchange=e=>{S.meta.hideTc=e.target.checked;drawRoadbook();applyZoom();save();};
   ['pCover','pItin','pLegend','pRS'].forEach(k=>{$('#'+k).onchange=e=>{S.meta[k]=e.target.checked;drawRoadbook();applyZoom();save();};});
