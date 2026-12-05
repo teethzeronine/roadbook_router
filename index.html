@@ -1194,19 +1194,19 @@ function roundObjs(i,bin,w){
   const m=q=>{const d=hav(W,q),a=rad(brg(W,q)-bin);return d<.5?[0,0]:[d*Math.sin(a),d*Math.cos(a)];};
   const P=path.map(m),ring=findRing(P);if(!ring)return null;
   const f=ring.f;let end=ring.end;   // potong sekitar 20 m setelah keluar lingkar
-  while(end<P.length&&Math.hypot(P[end-1][0]-f.xc,P[end-1][1]-f.yc)<f.R+22)end++;
-  // WP boleh jauh sebelum bundaran: jalan masuk cukup 10 m agar lingkar tetap besar
-  let st=ring.end-ring.n,acc=0;while(st>0&&acc<10){acc+=Math.hypot(P[st][0]-P[st-1][0],P[st][1]-P[st-1][1]);st--;}
+  while(end<P.length&&Math.hypot(P[end-1][0]-f.xc,P[end-1][1]-f.yc)<f.R*2.7)end++;
+  // WP boleh jauh sebelum bundaran: lingkar digambar kecil (radius maks 13), jalan masuk/keluar tetap terlihat
+  let st=ring.end-ring.n,acc=0;while(st>0&&acc<f.R*1.5){acc+=Math.hypot(P[st][0]-P[st-1][0],P[st][1]-P[st-1][1]);st--;}
   const Q=P.slice(st,end),ex=parseExtras(w.tulip.extra);
-  {const z=Q[Q.length-1],need=f.R+22-Math.hypot(z[0]-f.xc,z[1]-f.yc);   // jalan keluar terlalu pendek: panjangkan agar jelas
+  {const z=Q[Q.length-1],need=f.R*2.7-Math.hypot(z[0]-f.xc,z[1]-f.yc);   // jalan keluar terlalu pendek: panjangkan agar jelas
    if(need>0){let y=Q[0];for(let j=Q.length-2;j>=0;j--){y=Q[j];if(Math.hypot(z[0]-y[0],z[1]-y[1])>=8)break;}
      const L=Math.hypot(z[0]-y[0],z[1]-y[1])||1;Q.push([z[0]+(z[0]-y[0])/L*need,z[1]+(z[1]-y[1])/L*need]);}}
   const all=Q.concat([[f.xc-f.R-14,f.yc-f.R],[f.xc+f.R+14,f.yc+f.R+14]]);
   const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  const k=Math.min(1.4,136/(x1-x0),84/(y1-y0)),h=v=>Math.round(v*2)/2;
-  const T=p=>[h(Math.max(2,Math.min(148,75+(p[0]-(x0+x1)/2)*k))),h(Math.max(2,Math.min(98,92-(p[1]-y0)*k)))];
+  const k=Math.min(13/f.R,136/(x1-x0),84/(y1-y0)),h=v=>Math.round(v*2)/2;
+  const T=p=>[h(Math.max(2,Math.min(148,75+(p[0]-(x0+x1)/2)*k))),h(Math.max(2,Math.min(98,50+((y0+y1)/2-p[1])*k)))];
   const c=T([f.xc,f.yc]),R=h(Math.max(6,f.R*k)),out=[{k:'ring',a:c,r:R,g:1}];
-  ex.forEach(a=>{const s_=Math.sin(rad(a)),co=Math.cos(rad(a));out.push({k:'road',pts:[[h(c[0]+R*s_),h(c[1]-R*co)],[h(c[0]+(R+15)*s_),h(c[1]-(R+15)*co)]],c:'siku',g:1});});
+  ex.forEach(a=>{const s_=Math.sin(rad(a)),co=Math.cos(rad(a));out.push({k:'road',pts:[[h(c[0]+R*s_),h(c[1]-R*co)],[h(c[0]+(R+13)*s_),h(c[1]-(R+13)*co)]],c:'siku',g:1});});
   out.push({k:'path',pts:rdp(Q.map(T),.7),c:'halus',r:8,g:1});
   return out;
 }
