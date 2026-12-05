@@ -1244,7 +1244,7 @@ function trackObjs(i,bin,w){
   const n=S.wps.length,W=[w.lat,w.lng];
   if(i<=0&&i>=n-1)return null;
   const b0=bin!=null?bin:0,m=q=>{const d=hav(W,q),a=rad(brg(W,q)-b0);return d<.5?[0,0]:[d*Math.sin(a),d*Math.cos(a)];};
-  const before=i>0?walkPath(pathOf(i),true,35):null;
+  const before=i>0?walkPath(pathOf(i),true,45):null;
   let ahead=[];for(let k=i+1;k<n&&k<=i+3;k++)ahead=ahead.concat(pathOf(k));
   // Putar balik: rute menuju WP berikutnya berbalik arah (>=155°), sampai 300 m di depan
   if(!S.meta.seg&&i>0&&i<n-1&&w.tulip.type!=='bundaran'){
@@ -1259,10 +1259,14 @@ function trackObjs(i,bin,w){
   // Tikungan / persimpangan: bentuk mengikuti jalan di peta, diskalakan agar pas di kotak
   const after=ahead.length>1?walkPath(ahead,false,60):null;
   const Q=(before&&before.length>1?before.map(m):[[0,-35],[0,0]]).concat(after&&after.length>1?after.slice(1).map(m):[[0,35]]);
+  // Regulasi FIA: titik awal di bawah, jalan masuk naik lurus, baru berbelok
+  let q1=Q[Q.length-1];for(const p of Q)if(Math.hypot(p[0]-Q[0][0],p[1]-Q[0][1])>=10){q1=p;break;}
+  const a0=Math.atan2(q1[0]-Q[0][0],q1[1]-Q[0][1]),rot=p=>[p[0]*Math.cos(a0)-p[1]*Math.sin(a0),p[0]*Math.sin(a0)+p[1]*Math.cos(a0)];
+  const o0=rot([0,0]);Q.splice(0,Q.length,...Q.map(rot));Q.unshift([Q[0][0],Q[0][1]-20]);
   const xs=Q.map(p=>p[0]),ys=Q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const sc=Math.min(1,120/Math.max(1,x1-x0),80/Math.max(1,y1-y0)),h=v=>Math.round(v*2)/2,cl=q=>[h(Math.max(2,Math.min(148,q[0]))),h(Math.max(2,Math.min(98,q[1])))];
-  const T=p=>cl([75+(p[0]-(x0+x1)/2)*sc,50+((y0+y1)/2-p[1])*sc]),J=T([0,0]),pts=rdp(Q.map(T),1.1),out=[];
-  parseExtras(w.tulip.extra).forEach(a=>{const r=rad(a);out.push({k:'road',pts:[J,cl([J[0]+30*Math.sin(r),J[1]-30*Math.cos(r)])],c:'siku',g:1});});
+  const T=p=>cl([75+(p[0]-(x0+x1)/2)*sc,50+((y0+y1)/2-p[1])*sc]),J=T(o0),pts=rdp(Q.map(T),1.1),out=[];
+  parseExtras(w.tulip.extra).forEach(a=>{const r=rad(a)-a0;out.push({k:'road',pts:[J,cl([J[0]+30*Math.sin(r),J[1]-30*Math.cos(r)])],c:'siku',g:1});});
   out.push({k:'path',pts:pts,c:pts.length>3?'halus':'bulat',r:8,g:1});
   return out;}
 const numRole=r=>r==='start'||r==='finish'||r==='tcstart'||r==='tcfinish';
