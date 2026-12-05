@@ -1207,7 +1207,18 @@ function roundObjs(i,bin,w){
   const T=p=>[h(Math.max(2,Math.min(148,75+(p[0]-(x0+x1)/2)*k))),h(Math.max(2,Math.min(98,50+((y0+y1)/2-p[1])*k)))];
   const c=T([f.xc,f.yc]),R=12,out=[{k:'ring',a:c,r:R,g:1}];
   ex.forEach(a=>{const s_=Math.sin(rad(a)),co=Math.cos(rad(a));out.push({k:'road',pts:[[h(c[0]+R*s_),h(c[1]-R*co)],[h(c[0]+(R+13)*s_),h(c[1]-(R+13)*co)]],c:'siku',g:1});});
-  out.push({k:'path',pts:rdp(Q.map(T),.7),c:'halus',r:8,g:1});
+  // Jalur digambar rapi: masuk dari bawah, memutari lingkar searah rute, keluar pada sudut sesuai jalan di peta
+  const A=P.slice(0,ring.end-ring.n+1),far=p=>Math.hypot(p[0]-f.xc,p[1]-f.yc),ang=p=>deg(Math.atan2(p[0]-f.xc,p[1]-f.yc));
+  const pin=A.slice().reverse().find(p=>far(p)>=f.R+12)||A[0],pout=P.slice(ring.end).find(p=>far(p)>=f.R+18)||Q[Q.length-1];
+  let sw=0;for(let j=ring.end-ring.n+1;j<ring.end;j++)sw+=norm180(ang(P[j])-ang(P[j-1]));
+  const dir=sw>=0?1:-1,rel=r5(norm180(ang(pout)-ang(pin)-180));          // 0 = lurus, + kanan, - kiri
+  const span=((dir*(rel-180))%360+360)%360||360;
+  const at=(a,d)=>[h(c[0]+d*Math.sin(rad(a))),h(c[1]-d*Math.cos(rad(a)))];
+  const pts=[[c[0],h(Math.min(97,c[1]+R+22))],at(180,R+7)];
+  const lead=Math.min(25,span/4),n_=Math.max(1,Math.ceil((span-2*lead)/30));
+  for(let j=0;j<=n_;j++)pts.push(at(180+dir*(lead+(span-2*lead)*j/n_),R));
+  pts.push(at(rel,R+7),at(rel,R+22));
+  out.push({k:'path',pts:pts,c:'halus',r:8,g:1});
   return out;
 }
 function trackObjs(i,bin,w){
@@ -1217,9 +1228,9 @@ function trackObjs(i,bin,w){
   const b0=bin!=null?bin:0,m=q=>{const d=hav(W,q),a=rad(brg(W,q)-b0);return d<.5?[0,0]:[d*Math.sin(a),d*Math.cos(a)];};
   const before=i>0?walkPath(pathOf(i),true,35):null;
   let ahead=[];for(let k=i+1;k<n&&k<=i+3;k++)ahead=ahead.concat(pathOf(k));
-  // Putar balik: rute di depan WP berbalik arah (>=155°) dalam 100 m
-  if(i>0&&ahead.length>1&&w.tulip.type!=='bundaran'){
-    const P=sampleLine(walkPath(ahead,false,100),3).map(m);
+  // Putar balik: rute menuju WP berikutnya berbalik arah (>=155°), sampai 300 m di depan
+  if(i>0&&i<n-1&&w.tulip.type!=='bundaran'){
+    const P=sampleLine(walkPath(pathOf(i+1),false,300),3).map(m);
     const rg=findRing(P);if(!rg||rg.f.R<9)for(let k=4;k<P.length;k++){
       const a=deg(Math.atan2(P[k][0]-P[k-4][0],P[k][1]-P[k-4][1]));
       if(Math.hypot(P[k][0]-P[k-4][0],P[k][1]-P[k-4][1])>6&&Math.abs(norm180(a))>=155){
