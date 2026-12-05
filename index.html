@@ -1203,33 +1203,38 @@ function roundObjs(i,bin,w){
      const L=Math.hypot(z[0]-y[0],z[1]-y[1])||1;Q.push([z[0]+(z[0]-y[0])/L*need,z[1]+(z[1]-y[1])/L*need]);}}
   const all=Q.concat([[f.xc-f.R-14,f.yc-f.R],[f.xc+f.R+14,f.yc+f.R+14]]);
   const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  const k=Math.min(13/f.R,136/(x1-x0),84/(y1-y0)),h=v=>Math.round(v*2)/2;
+  const k=12/f.R,h=v=>Math.round(v*2)/2;   // radius gambar selalu 12 agar semua bundaran sama besar
   const T=p=>[h(Math.max(2,Math.min(148,75+(p[0]-(x0+x1)/2)*k))),h(Math.max(2,Math.min(98,50+((y0+y1)/2-p[1])*k)))];
-  const c=T([f.xc,f.yc]),R=h(Math.max(6,f.R*k)),out=[{k:'ring',a:c,r:R,g:1}];
+  const c=T([f.xc,f.yc]),R=12,out=[{k:'ring',a:c,r:R,g:1}];
   ex.forEach(a=>{const s_=Math.sin(rad(a)),co=Math.cos(rad(a));out.push({k:'road',pts:[[h(c[0]+R*s_),h(c[1]-R*co)],[h(c[0]+(R+13)*s_),h(c[1]-(R+13)*co)]],c:'siku',g:1});});
   out.push({k:'path',pts:rdp(Q.map(T),.7),c:'halus',r:8,g:1});
   return out;
 }
 function trackObjs(i,bin,w){
   if(w.tulip.type==='bundaran'){const o=roundObjs(i,bin,w);if(o)return o;}
-  const n=S.wps.length,W=[w.lat,w.lng],JX=75,JY=56,SC=0.8,r5_=v=>Math.round(v*2)/2,cl=q=>[Math.max(2,Math.min(148,q[0])),Math.max(2,Math.min(98,q[1]))];
+  const n=S.wps.length,W=[w.lat,w.lng];
   if(i<=0&&i>=n-1)return null;
-  const b0=bin!=null?bin:0,kx=Math.cos(W[0]*Math.PI/180)*111320;
-  const tp=q=>{const d=hav(W,q);if(d<.5)return [JX,JY];const rel=(brg(W,q)-b0)*Math.PI/180;return cl([r5_(JX+SC*d*Math.sin(rel)),r5_(JY-SC*d*Math.cos(rel))]);};
-  const before=i>0?walkPath(pathOf(i),true,45):null,after=i<n-1?walkPath(pathOf(i+1),false,60):null;
-  let pts=before&&before.length>1?before.map(tp):[[JX,JY+32],[JX,JY]];
-  pts[pts.length-1]=[JX,JY];
-  if(after&&after.length>1)after.slice(1).forEach(q=>pts.push(tp(q)));
-  else pts.push([JX,JY-30]);
-  pts=rdp(pts,1.1);
-  const out=[];
-  if(w.tulip.type==='bundaran'){
-    const P=[];[before,after].forEach(a=>(a||[]).forEach(q=>{if(hav(W,q)<=45)P.push([(q[1]-W[1])*kx,(q[0]-W[0])*110574]);}));
-    const f=fitCircle(P);let c=[JX,JY-14],R=11;
-    if(f){const d=Math.hypot(f.xc,f.yc),rel=(Math.atan2(f.xc,f.yc)*180/Math.PI-b0)*Math.PI/180;c=cl([r5_(JX+SC*d*Math.sin(rel)),r5_(JY-SC*d*Math.cos(rel))]);R=Math.max(5,Math.min(30,r5_(f.R*SC)));}
-    out.push({k:'ring',a:c,r:R,g:1});
+  const b0=bin!=null?bin:0,m=q=>{const d=hav(W,q),a=rad(brg(W,q)-b0);return d<.5?[0,0]:[d*Math.sin(a),d*Math.cos(a)];};
+  const before=i>0?walkPath(pathOf(i),true,35):null;
+  let ahead=[];for(let k=i+1;k<n&&k<=i+3;k++)ahead=ahead.concat(pathOf(k));
+  // Putar balik: rute di depan WP berbalik arah (>=155°) dalam 100 m
+  if(i>0&&ahead.length>1&&w.tulip.type!=='bundaran'){
+    const P=sampleLine(walkPath(ahead,false,100),3).map(m);
+    const rg=findRing(P);if(!rg||rg.f.R<9)for(let k=4;k<P.length;k++){
+      const a=deg(Math.atan2(P[k][0]-P[k-4][0],P[k][1]-P[k-4][1]));
+      if(Math.hypot(P[k][0]-P[k-4][0],P[k][1]-P[k-4][1])>6&&Math.abs(norm180(a))>=155){
+        const sd=P[k][0]<0?-1:1,x=v=>75+sd*v;   // sisi jalur balik sesuai peta
+        return [{k:'path',pts:[[x(-13),92],[x(-13),60],[x(-13),38],[x(-9),27],[x(0),22],[x(9),27],[x(13),38],[x(13),55],[x(13),72]],c:'halus',r:8,g:1}];
+      }
+    }
   }
-  parseExtras(w.tulip.extra).forEach(a=>{const r=a*Math.PI/180;out.push({k:'road',pts:[[JX,JY],cl([r5_(JX+34*Math.sin(r)),r5_(JY-34*Math.cos(r))])],c:'siku',g:1});});
+  // Tikungan / persimpangan: bentuk mengikuti jalan di peta, diskalakan agar pas di kotak
+  const after=ahead.length>1?walkPath(ahead,false,60):null;
+  const Q=(before&&before.length>1?before.map(m):[[0,-35],[0,0]]).concat(after&&after.length>1?after.slice(1).map(m):[[0,35]]);
+  const xs=Q.map(p=>p[0]),ys=Q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const sc=Math.min(1,120/Math.max(1,x1-x0),80/Math.max(1,y1-y0)),h=v=>Math.round(v*2)/2,cl=q=>[h(Math.max(2,Math.min(148,q[0]))),h(Math.max(2,Math.min(98,q[1])))];
+  const T=p=>cl([75+(p[0]-(x0+x1)/2)*sc,50+((y0+y1)/2-p[1])*sc]),J=T([0,0]),pts=rdp(Q.map(T),1.1),out=[];
+  parseExtras(w.tulip.extra).forEach(a=>{const r=rad(a);out.push({k:'road',pts:[J,cl([J[0]+30*Math.sin(r),J[1]-30*Math.cos(r)])],c:'siku',g:1});});
   out.push({k:'path',pts:pts,c:pts.length>3?'halus':'bulat',r:8,g:1});
   return out;}
 const numRole=r=>r==='start'||r==='finish'||r==='tcstart'||r==='tcfinish';
