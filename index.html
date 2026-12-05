@@ -1196,6 +1196,9 @@ function roundObjs(i,bin,w){
   const f=ring.f;let end=ring.end;   // potong sekitar 20 m setelah keluar lingkar
   while(end<P.length&&Math.hypot(P[end-1][0]-f.xc,P[end-1][1]-f.yc)<f.R+22)end++;
   const Q=P.slice(0,end),ex=parseExtras(w.tulip.extra);
+  {const z=Q[Q.length-1],need=f.R+22-Math.hypot(z[0]-f.xc,z[1]-f.yc);   // jalan keluar terlalu pendek: panjangkan agar jelas
+   if(need>0){let y=Q[0];for(let j=Q.length-2;j>=0;j--){y=Q[j];if(Math.hypot(z[0]-y[0],z[1]-y[1])>=8)break;}
+     const L=Math.hypot(z[0]-y[0],z[1]-y[1])||1;Q.push([z[0]+(z[0]-y[0])/L*need,z[1]+(z[1]-y[1])/L*need]);}}
   const all=Q.concat([[f.xc-f.R-14,f.yc-f.R],[f.xc+f.R+14,f.yc+f.R+14]]);
   const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const k=Math.min(1.4,136/(x1-x0),84/(y1-y0)),h=v=>Math.round(v*2)/2;
