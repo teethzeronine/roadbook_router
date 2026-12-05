@@ -1195,7 +1195,9 @@ function roundObjs(i,bin,w){
   const P=path.map(m),ring=findRing(P);if(!ring)return null;
   const f=ring.f;let end=ring.end;   // potong sekitar 20 m setelah keluar lingkar
   while(end<P.length&&Math.hypot(P[end-1][0]-f.xc,P[end-1][1]-f.yc)<f.R+22)end++;
-  const Q=P.slice(0,end),ex=parseExtras(w.tulip.extra);
+  // WP boleh jauh sebelum bundaran: jalan masuk cukup 10 m agar lingkar tetap besar
+  let st=ring.end-ring.n,acc=0;while(st>0&&acc<10){acc+=Math.hypot(P[st][0]-P[st-1][0],P[st][1]-P[st-1][1]);st--;}
+  const Q=P.slice(st,end),ex=parseExtras(w.tulip.extra);
   {const z=Q[Q.length-1],need=f.R+22-Math.hypot(z[0]-f.xc,z[1]-f.yc);   // jalan keluar terlalu pendek: panjangkan agar jelas
    if(need>0){let y=Q[0];for(let j=Q.length-2;j>=0;j--){y=Q[j];if(Math.hypot(z[0]-y[0],z[1]-y[1])>=8)break;}
      const L=Math.hypot(z[0]-y[0],z[1]-y[1])||1;Q.push([z[0]+(z[0]-y[0])/L*need,z[1]+(z[1]-y[1])/L*need]);}}
