@@ -1178,13 +1178,13 @@ function fitCircle(P){   // Kasa: x²+y² = A x + B y + C
   let e=0;P.forEach(([x,y])=>{e+=Math.abs(Math.hypot(x-xc,y-yc)-R);});
   return (R>=4&&R<=70&&e/n<R*0.18)?{xc,yc,R}:null;}
 // Cari busur terpanjang pada jejak (itulah lingkar bundaran), tidak terganggu jalan lurus masuk/keluar.
-function findRing(P){
+function findRing(P,minSw=90){
   let best=null;
   for(let a=0;a<P.length;a++)for(let b=P.length;b-a>=8&&(!best||b-a>best.n);b--){
     const q=P.slice(a,b),f=fitCircle(q);if(!f)continue;
     if(q.some(p=>Math.abs(Math.hypot(p[0]-f.xc,p[1]-f.yc)-f.R)>Math.min(2,Math.max(1.2,f.R*.08))))continue;
     let sw=0;for(let k=1;k<q.length;k++)sw+=Math.abs(norm180(deg(Math.atan2(q[k][1]-f.yc,q[k][0]-f.xc)-Math.atan2(q[k-1][1]-f.yc,q[k-1][0]-f.xc))));
-    if(sw>=90){best={f,n:b-a,end:b};break;}
+    if(sw>=minSw){best={f,n:b-a,end:b};break;}
   }
   return best;
 }
@@ -1208,7 +1208,7 @@ function roundObjs(i,bin,w,seg){
   let ahead=[];for(let k=i+1;k<n&&k<=i+3;k++)ahead=ahead.concat(pathOf(k));
   const path=sampleLine(seg?walkPath(seg,true,450):walkPath(pathOf(i),true,45).concat(walkPath(ahead,false,320).slice(1)),3);
   const m=q=>{const d=hav(W,q),a=rad(brg(W,q)-bin);return d<.5?[0,0]:[d*Math.sin(a),d*Math.cos(a)];};
-  const P=path.map(m),ring=findRing(P);if(!ring)return null;
+  const P=path.map(m),ring=findRing(P,w.tulip.type==='bundaran'?60:90);if(!ring)return null;   // belok kiri di bundaran hanya busur pendek
   if(seg&&ring.f.R<9)return null;   // lengkung sekecil ini adalah putar balik, bukan bundaran
   const f=ring.f;let end=ring.end;   // potong sekitar 20 m setelah keluar lingkar
   while(end<P.length&&Math.hypot(P[end-1][0]-f.xc,P[end-1][1]-f.yc)<f.R*2.7)end++;
@@ -1229,12 +1229,13 @@ function roundObjs(i,bin,w,seg){
   const pin=A.slice().reverse().find(p=>far(p)>=f.R+12)||A[0],pout=P.slice(ring.end).find(p=>far(p)>=f.R+18)||Q[Q.length-1];
   let sw=0;for(let j=ring.end-ring.n+1;j<ring.end;j++)sw+=norm180(ang(P[j])-ang(P[j-1]));
   const dir=sw>=0?1:-1,rel=r5(norm180(ang(pout)-ang(pin)-180));          // 0 = lurus, + kanan, - kiri
-  const span=((dir*(rel-180))%360+360)%360||360;
+  const ex_=Math.abs(rel)>150?dir*150:rel;            // putar balik: jalan keluar digambar di samping jalan masuk
+  const span=((dir*(ex_-180))%360+360)%360||360;
   const at=(a,d)=>[h(c[0]+d*Math.sin(rad(a))),h(c[1]-d*Math.cos(rad(a)))];
   const pts=[[c[0],h(Math.min(97,c[1]+R+22))],at(180,R+7)];
   const lead=Math.min(25,span/4),n_=Math.max(1,Math.ceil((span-2*lead)/30));
   for(let j=0;j<=n_;j++)pts.push(at(180+dir*(lead+(span-2*lead)*j/n_),R));
-  pts.push(at(rel,R+7),at(rel,R+22));
+  pts.push(at(ex_,R+7),at(ex_,R+22));
   out.push({k:'path',pts:pts,c:'halus',r:8,g:1});
   return out;
 }
