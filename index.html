@@ -1077,7 +1077,7 @@ function symSvg(k,w){
 /* ---------- state ---------- */
 const DEF_WARN='PERINGATAN! Rute ini dapat berbahaya. Gunakan dengan risiko Anda sendiri. Kondisi jalan dapat berubah sewaktu-waktu. Rute melewati jalan umum dengan kendaraan lain, pejalan kaki, dan hewan. Informasi dalam roadbook bersifat perkiraan. Patuhi seluruh peraturan lalu lintas dan rambu yang ada. Jangan mengikuti roadbook ini ke area tertutup, pribadi, atau terlarang.';
 const blank=()=>({meta:{name:'',logos:[],subtitle:'',version:'',date:'',day:1,start:'10:00:00',avg:30,dec:2,mode:'osrm',fuel:'',road:'',warning:DEF_WARN,prepared:'',logo:'',pCover:true,pItin:true,pLegend:true,hand:'L'},wps:[],ref:[],rec:[]});
-const mk=(lat,lng,sym,note)=>({id:uid(),noAuto:true,lat,lng,name:'',sym:sym||'none',limit:'',note:note||'',sub:'',danger:0,showCoord:false,alt:'',tulip:{auto:true,exit:0,extra:'',type:'persimpangan',exitNo:1,median:false,river:'',lake:'',uEnd:'',along:'',side:''},tc:false,sec:null,via:[],trkIdx:null,src:null,recVia:null,recIdx:null});
+const mk=(lat,lng,sym,note)=>({id:uid(),noAuto:true,lat,lng,name:'',sym:sym||'none',limit:'',note:note||'',sub:'',danger:0,showCoord:false,alt:'',tulip:{auto:true,exit:0,extra:'',type:'persimpangan',exitNo:1,median:false,river:'',lake:'',uEnd:'',along:'',side:'',follow:true},tc:false,sec:null,via:[],trkIdx:null,src:null,recVia:null,recIdx:null});
 function sample(){
   const s=blank();
   s.meta.name='Contoh Roadbook';
@@ -1112,7 +1112,7 @@ function norm(j){
   if(j&&j.meta&&j.meta.logo&&!(j.meta.logos&&j.meta.logos.length)){j.meta.logos=[{src:j.meta.logo,pos:'top',bg:true}];j.meta.logo='';}
   const b=blank();
   j.meta=Object.assign(b.meta,j.meta||{});
-  j.wps=(j.wps||[]).map(w=>{const o=Object.assign(mk(w.lat,w.lng),w);if(w.noAuto===undefined)o.noAuto=false;o.tulip=Object.assign({auto:true,exit:0,extra:'',type:'persimpangan',exitNo:1,median:false,river:'',lake:'',uEnd:'',along:'',side:'',medRiver:false},w.tulip||{});o.via=w.via||[];
+  j.wps=(j.wps||[]).map(w=>{const o=Object.assign(mk(w.lat,w.lng),w);if(w.noAuto===undefined)o.noAuto=false;o.tulip=Object.assign({auto:true,exit:0,extra:'',type:'persimpangan',exitNo:1,median:false,river:'',lake:'',uEnd:'',along:'',side:'',medRiver:false},w.tulip||{});o.via=w.via||[];if(!w.tulip||w.tulip.follow===undefined)o.tulip.follow=false;
     if(o.tulip.river==='left'||o.tulip.river==='right'){o.tulip.along=o.tulip.along||o.tulip.river;o.tulip.river='';}
     if(o.tulip.river==='cross')o.tulip.river='bridge';
     migOld(o);
@@ -1176,7 +1176,37 @@ function fitCircle(P){   // Kasa: x²+y² = A x + B y + C
   const A=M[0][3]/M[0][0],B=M[1][3]/M[1][1],C=M[2][3]/M[2][2],xc=A/2,yc=B/2,R=Math.sqrt(Math.max(0,C+xc*xc+yc*yc));
   let e=0;P.forEach(([x,y])=>{e+=Math.abs(Math.hypot(x-xc,y-yc)-R);});
   return (R>=4&&R<=70&&e/n<R*0.18)?{xc,yc,R}:null;}
+// Cari busur terpanjang pada jejak (itulah lingkar bundaran), tidak terganggu jalan lurus masuk/keluar.
+function findRing(P){
+  let best=null;
+  for(let a=0;a<P.length;a++)for(let b=P.length;b-a>=8&&(!best||b-a>best.n);b--){
+    const q=P.slice(a,b),f=fitCircle(q);if(!f)continue;
+    if(q.some(p=>Math.abs(Math.hypot(p[0]-f.xc,p[1]-f.yc)-f.R)>Math.min(2,Math.max(1.2,f.R*.08))))continue;
+    let sw=0;for(let k=1;k<q.length;k++)sw+=Math.abs(norm180(deg(Math.atan2(q[k][1]-f.yc,q[k][0]-f.xc)-Math.atan2(q[k-1][1]-f.yc,q[k-1][0]-f.xc))));
+    if(sw>=90){best={f,n:b-a,end:b};break;}
+  }
+  return best;
+}
+function roundObjs(i,bin,w){
+  const n=S.wps.length,W=[w.lat,w.lng];if(i<=0||i>=n-1||bin==null)return null;
+  let ahead=[];for(let k=i+1;k<n&&k<=i+3;k++)ahead=ahead.concat(pathOf(k));
+  const path=sampleLine(walkPath(pathOf(i),true,45).concat(walkPath(ahead,false,320).slice(1)),3);
+  const m=q=>{const d=hav(W,q),a=rad(brg(W,q)-bin);return d<.5?[0,0]:[d*Math.sin(a),d*Math.cos(a)];};
+  const P=path.map(m),ring=findRing(P);if(!ring)return null;
+  const f=ring.f;let end=ring.end;   // potong sekitar 20 m setelah keluar lingkar
+  while(end<P.length&&Math.hypot(P[end-1][0]-f.xc,P[end-1][1]-f.yc)<f.R+22)end++;
+  const Q=P.slice(0,end),ex=parseExtras(w.tulip.extra);
+  const all=Q.concat([[f.xc-f.R-14,f.yc-f.R],[f.xc+f.R+14,f.yc+f.R+14]]);
+  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min(1.4,136/(x1-x0),84/(y1-y0)),h=v=>Math.round(v*2)/2;
+  const T=p=>[h(Math.max(2,Math.min(148,75+(p[0]-(x0+x1)/2)*k))),h(Math.max(2,Math.min(98,92-(p[1]-y0)*k)))];
+  const c=T([f.xc,f.yc]),R=h(Math.max(6,f.R*k)),out=[{k:'ring',a:c,r:R,g:1}];
+  ex.forEach(a=>{const s_=Math.sin(rad(a)),co=Math.cos(rad(a));out.push({k:'road',pts:[[h(c[0]+R*s_),h(c[1]-R*co)],[h(c[0]+(R+15)*s_),h(c[1]-(R+15)*co)]],c:'siku',g:1});});
+  out.push({k:'path',pts:rdp(Q.map(T),.7),c:'halus',r:8,g:1});
+  return out;
+}
 function trackObjs(i,bin,w){
+  if(w.tulip.type==='bundaran'){const o=roundObjs(i,bin,w);if(o)return o;}
   const n=S.wps.length,W=[w.lat,w.lng],JX=75,JY=56,SC=0.8,r5_=v=>Math.round(v*2)/2,cl=q=>[Math.max(2,Math.min(148,q[0])),Math.max(2,Math.min(98,q[1]))];
   if(i<=0&&i>=n-1)return null;
   const b0=bin!=null?bin:0,kx=Math.cos(W[0]*Math.PI/180)*111320;
@@ -1334,8 +1364,7 @@ async function rebuildSel(msg){
 async function addAnchor(ll){
   const i=sel;
   if(i==null||i<1){toast('Pilih WP (bukan WP pertama) dulu. Titik bantu membentuk rute menuju WP terpilih.');return;}
-  if(S.meta.mode==='lurus'){toast('Mode "Garis lurus" tidak memakai titik bantu. Pilih mode OSRM atau GPX.');return;}
-  const w=S.wps[i],path=pathOf(i),anc=(w.anc||[]).slice();
+  const w=S.wps[i],path=sampleLine(pathOf(i),3),anc=(w.anc||[]).slice();
   const idx=q=>{let b=0,bd=1e12;path.forEach((x,k)=>{const d=hav(x,q);if(d<bd){bd=d;b=k;}});return b;};
   const k=idx([ll.lat,ll.lng]);let at=anc.length;
   for(let m=0;m<anc.length;m++){if(idx(anc[m])>k){at=m;break;}}
@@ -1418,6 +1447,7 @@ async function osrmNearest(ll){
   }catch(e){}
   return null;
 }
+const handVia=w=>(Array.isArray(w.anc)?w.anc:[]).map(q=>[q[0],q[1]]);
 /* Mengisi jalur antara WP i-1 dan i. Mengembalikan false jika mode jalan gagal. */
 async function buildVia(i){
   const w=S.wps[i];
@@ -1430,6 +1460,7 @@ async function buildVia(i){
     w.via=a<=b?S.ref.slice(a+1,b):S.ref.slice(b+1,a).reverse();
     return true;
   }
+  let offline=false;
   if(mode==='osrm'||mode==='gpx'){   // mode GPX: segmen di luar jangkauan GPX tetap mengikuti jalan OSM (OSRM)
     try{
       const anc=Array.isArray(w.anc)?w.anc:[];const url='https://router.project-osrm.org/route/v1/driving/'+[[p.lat,p.lng]].concat(anc,[[w.lat,w.lng]]).map(q=>q[1]+','+q[0]).join(';')+'?overview=full&geometries=geojson&continue_straight=false';
@@ -1441,11 +1472,12 @@ async function buildVia(i){
         if(loc){w.lat=loc[1];w.lng=loc[0];}
         return true;
       }
-    }catch(e){}
+    }catch(e){offline=true;}
+    if(offline||navigator.onLine===false){w.via=handVia(w);toast('Offline: rute mengikuti titik bantu yang Anda tarik.');return true;}
     w.via=[];
     return false;
   }
-  w.via=[];
+  w.via=handVia(w);
   return true;
 }
 
@@ -1468,8 +1500,8 @@ async function addWp(ll){
     }
     if((mode==='osrm'||(mode==='gpx'&&w.trkIdx==null))&&!S.wps.length){
       const sn=await osrmNearest(ll);
-      if(!sn){toast('Tidak bisa menempelkan titik ke jalan (OSRM tidak terjangkau). Coba lagi atau pilih mode lain.');return;}
-      w.lat=sn.lat;w.lng=sn.lng;
+      if(sn){w.lat=sn.lat;w.lng=sn.lng;}
+      else if(navigator.onLine!==false){toast('Tidak bisa menempelkan titik ke jalan (OSRM tidak terjangkau). Coba lagi atau pilih mode lain.');return;}
     }
     const nx=S.wps[at]||null,nxOld=nx?{via:nx.via,src:nx.src,anc:nx.anc}:null;
     S.wps.splice(at,0,w);sel=at;
@@ -1484,7 +1516,13 @@ async function addWp(ll){
       return;
     }
     update();
+    autoDetect([sel-1,sel]);
   }finally{busy=false;}
+}
+// Online: kenali bundaran/cabang otomatis begitu WP punya jalur masuk dan keluar (hanya WP yang belum diatur manual).
+function autoDetect(list){
+  if(navigator.onLine===false)return;
+  list.forEach(i=>{const w=S.wps[i];if(w&&i>0&&i<S.wps.length-1&&w.tulip.auto&&w.tulip.type==='persimpangan')detectOsm(i,true);});
 }
 async function dragWp(i,p){
   const w=S.wps[i],old={lat:w.lat,lng:w.lng,trkIdx:w.trkIdx,via:w.via,src:w.src};
@@ -1497,7 +1535,7 @@ async function dragWp(i,p){
   let ok=true;
   if((S.meta.mode==='osrm'||(S.meta.mode==='gpx'&&w.trkIdx==null))&&i===0){
     const sn=await osrmNearest(p);
-    if(sn){w.lat=sn.lat;w.lng=sn.lng;}else ok=false;
+    if(sn){w.lat=sn.lat;w.lng=sn.lng;}else if(navigator.onLine!==false)ok=false;
   }
   if(ok)ok=await buildVia(i);
   if(ok&&S.wps[i+1])ok=await buildVia(i+1);
@@ -2514,6 +2552,7 @@ function bindSurvey(){
 
 /* ---------- mulai ---------- */
 $('#eSym').innerHTML=Object.keys(SYM).map(k=>'<option value="'+k+'">'+esc(SYM[k].id)+'</option>').join('');
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();
 })();
 </script>
