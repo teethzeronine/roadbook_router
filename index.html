@@ -347,6 +347,189 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
 }
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
+
+<style id="rbux-style">
+@media screen{
+  .topbar{
+    padding:12px 18px;gap:10px 14px;
+    box-shadow:0 2px 12px rgba(0,0,0,.035);
+  }
+  .brand{font-size:23px}
+  .topbar .btn,.topbar .tab{min-height:40px;border-radius:9px}
+  #evName{border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+  .rbux-top-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .rbux-network{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;color:var(--muted);white-space:nowrap;
+  }
+  .rbux-network::before{
+    content:"";width:7px;height:7px;border-radius:50%;
+    background:var(--accent);flex:none;
+  }
+  .rbux-network.offline::before{background:var(--sel)}
+  .panel{padding:0;gap:0;scroll-behavior:smooth}
+  .rbux-panel-head{
+    position:sticky;top:0;z-index:5;
+    padding:14px 12px 10px;background:var(--panel);
+    border-bottom:1px solid var(--line);
+  }
+  .rbux-panel-caption{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;margin-bottom:9px;
+  }
+  .rbux-panel-caption strong{font-size:14px}
+  .rbux-panel-caption span{
+    font:11px var(--f-mono);color:var(--muted);text-align:right;
+  }
+  .rbux-nav{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:4px;padding:4px;border:1px solid var(--line);
+    border-radius:11px;background:var(--bg);
+  }
+  .rbux-nav button{
+    padding:9px 3px;border:0;border-radius:7px;
+    background:transparent;font-size:13px;font-weight:600;
+    color:var(--muted);min-height:39px;
+  }
+  .rbux-nav button[aria-pressed="true"]{
+    color:var(--accent-ink);background:var(--accent);
+    box-shadow:0 2px 5px rgba(0,0,0,.08);
+  }
+  .rbux-group{padding:12px;display:flex;flex-direction:column;gap:12px}
+  .rbux-group .box{border-radius:11px;padding:14px}
+  .rbux-group .box h3{
+    font-family:var(--f-body);font-size:14px;
+    text-transform:none;letter-spacing:0;color:var(--ink);
+  }
+  .rbux-help{
+    padding:10px 12px;border-radius:9px;
+    border:1px solid var(--line);background:var(--bg);
+    color:var(--muted);font-size:12.5px;line-height:1.55;
+  }
+  .rbux-help strong{display:block;color:var(--ink);margin-bottom:3px}
+  .rbux-help p{margin:0}
+  .rbux-subnav{
+    display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 12px;
+  }
+  .rbux-subnav button{
+    border:1px solid var(--line);background:var(--bg);
+    border-radius:7px;padding:6px 9px;font-size:12px;font-weight:600;
+  }
+  .rbux-subnav button:hover{border-color:var(--accent)}
+  .rbux-group label.f{gap:5px;font-size:12px}
+  .rbux-group label.f input,.rbux-group label.f select,
+  .rbux-group label.f textarea{
+    padding:9px 10px;border-radius:7px;min-height:39px;
+  }
+  .rbux-group .btn,.rbux-group .toggle{border-radius:7px;min-height:36px}
+  .rbux-group .btn.small{font-size:12px;padding:6px 9px}
+  .rbux-group .hint{font-size:12px;line-height:1.55}
+  .rbux-group .chk{line-height:1.45}
+  .rbux-group input[type="checkbox"]{
+    accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;
+  }
+  .rbux-group .grid2{gap:11px 9px}
+  .rbux-group .edhead{align-items:flex-start;flex-wrap:wrap}
+  .rbux-group .edhead b{font-size:23px}
+  .rbux-group .edtools{gap:5px}
+  .rbux-group .sechd{
+    scroll-margin-top:135px;font-family:var(--f-body);
+    font-size:12px;line-height:1.5;padding-top:12px;
+  }
+  #secBox{scroll-margin-top:135px}
+  .rbux-group #wplist{gap:5px;max-height:230px}
+  .rbux-group .wpitem{
+    width:100%;padding:8px;border-color:var(--line);
+    border-radius:8px;background:var(--panel);
+  }
+  .rbux-group .wpitem:hover{background:var(--bg)}
+  .rbux-group .wpitem.sel{border-color:var(--sel);background:var(--bg)}
+  .rbux-group #totals{
+    padding:9px 0 0;border-top:1px solid var(--line);
+    line-height:1.6;font-size:12px;
+  }
+  .rbux-group .freebox{padding:10px;border-radius:10px}
+  .rbux-group .pal{gap:5px;margin-bottom:9px}
+  .rbux-group .pal button{padding:7px 8px;min-height:33px;cursor:pointer}
+  .rbux-group .autobox{
+    padding:10px;border:1px solid var(--line);border-radius:9px;
+    background:var(--bg);
+  }
+  .rbux-group .autobox>summary{line-height:1.5}
+  .rbux-group .bigprev{border-radius:8px}
+  .rbux-map-tools{
+    position:absolute;top:10px;left:54px;right:54px;z-index:1000;
+    display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;
+    pointer-events:none;max-width:760px;
+  }
+  .rbux-map-tools .mapbtn{
+    position:static!important;display:inline-flex!important;
+    align-items:center;justify-content:center;min-height:36px;
+    padding:7px 10px;font-size:12px;border-radius:8px;
+    box-shadow:0 2px 8px rgba(0,0,0,.13);pointer-events:auto;
+    max-width:100%;white-space:normal;
+  }
+  .survey{
+    border-radius:12px;padding:10px 12px;
+    box-shadow:0 3px 16px rgba(0,0,0,.14);
+    max-width:560px;
+  }
+  .survey .btn,.survey .toggle,.survey select{border-radius:7px}
+  .survey .st{font-size:11.5px;line-height:1.5}
+  .rbux-survey-title{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+  }
+  .rbux-survey-title strong{font-size:12px}
+  .rbux-survey-title button{
+    border:0;background:transparent;color:var(--muted);
+    padding:3px 6px;font-size:12px;min-height:28px;
+  }
+  .survey.rbux-collapsed .sv-row{display:none}
+  .rbbar{border-radius:11px;padding:12px}
+  .pbox,.cvbox{color:var(--ink)}
+  .toast{border-radius:10px;line-height:1.5}
+  @media(min-width:761px){
+    .panel{width:var(--pw,420px)}
+  }
+  @media(max-width:1100px){
+    .topbar{gap:8px}
+    .rbux-network{display:none}
+    .rbux-top-actions .btn{font-size:12px;padding:7px 9px}
+  }
+  @media(max-width:760px){
+    .topbar{padding:10px 12px}
+    .brand{font-size:21px}
+    .brandlogo{width:29px;height:29px}
+    #evName{flex:1 1 160px;font-size:16px}
+    .tabs{flex:1 1 auto}
+    .tab{flex:1;padding:8px 10px}
+    .rbux-top-actions{order:5;flex:1 1 auto}
+    .rbux-top-actions .btn{flex:1;min-height:38px}
+    #btnPrint{margin-left:auto;font-size:12px;padding:8px 10px}
+    #mapwrap{height:56vh;min-height:370px}
+    .rbux-map-tools{left:52px;right:45px;gap:5px}
+    .rbux-map-tools .mapbtn{font-size:11px;min-height:33px;padding:6px 8px}
+    .rbux-map-tools #btnPanel{display:none!important}
+    .panel{overflow:visible}
+    .rbux-panel-head{position:static}
+    .rbux-group{padding:10px}
+    .rbux-group label.f input,.rbux-group label.f select,
+    .rbux-group label.f textarea{font-size:16px}
+    .survey{left:8px;right:8px;bottom:25px;padding:8px 10px}
+    .survey .sv-row{gap:5px}
+    .survey .btn,.survey .toggle{padding:8px 10px;font-size:12px}
+    .survey select{font-size:13px;max-width:160px}
+    .rbux-group .sechd,#secBox{scroll-margin-top:15px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .panel{scroll-behavior:auto}
+  }
+}
+@media print{
+  .rbux-panel-head,.rbux-top-actions,.rbux-network,
+  .rbux-map-tools,.rbux-subnav{display:none!important}
+}
+</style>
 </head>
 <body>
 
@@ -2598,6 +2781,292 @@ function bindSurvey(){
 $('#eSym').innerHTML=Object.keys(SYM).map(k=>'<option value="'+k+'">'+esc(SYM[k].id)+'</option>').join('');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();
+})();
+</script>
+
+<script data-rbux-layer="roadbook-friendly-ui-v1">
+(function installFriendlyUI(){
+  'use strict';
+  if(document.documentElement.dataset.rbuxInstalled)return;
+  const panel=document.querySelector('#view-map .panel');
+  const editor=document.getElementById('editor');
+  const list=document.getElementById('wplist');
+  if(!panel||!editor||!list)return;
+
+  const originalBoxes=Array.from(panel.children);
+  const route=originalBoxes.find(el=>el.querySelector('#mode'));
+  const rally=originalBoxes.find(el=>el.querySelector('#mDate'));
+  const cover=originalBoxes.find(el=>el.querySelector('#mSub'));
+  const wp=originalBoxes.find(el=>el.querySelector('#wplist'));
+  const files=originalBoxes.find(el=>el.querySelector('#fSave'));
+  if(![route,rally,cover,wp,files].every(Boolean))return;
+
+  document.documentElement.dataset.rbuxInstalled='1';
+
+  function el(tag,cls,text){
+    const node=document.createElement(tag);
+    if(cls)node.className=cls;
+    if(text!==undefined)node.textContent=text;
+    return node;
+  }
+  function button(text,action,cls){
+    const b=el('button',cls||'',text);
+    b.type='button';
+    b.addEventListener('click',action);
+    return b;
+  }
+  function proxy(text,id,cls){
+    return button(text,()=>{
+      const target=document.getElementById(id);
+      if(target&&!target.disabled)target.click();
+    },cls||'btn');
+  }
+  function help(title,text){
+    const box=el('div','rbux-help');
+    box.append(el('strong','',title),el('p','',text));
+    return box;
+  }
+
+  const head=el('div','rbux-panel-head');
+  const caption=el('div','rbux-panel-caption');
+  const summary=el('span','','');
+  caption.append(el('strong','','Ruang kerja roadbook'),summary);
+
+  const nav=el('nav','rbux-nav');
+  nav.setAttribute('aria-label','Bagian panel pengaturan');
+  head.append(caption,nav);
+  panel.prepend(head);
+
+  const specs=[
+    ['route','Rute','Atur jalur terlebih dahulu',
+      'Cari lokasi, pilih cara mengikuti jalan, lalu klik peta untuk menambah waypoint. WP adalah titik catatan pada roadbook.'],
+    ['wp','Waypoint','Pilih titik, lalu lengkapi catatannya',
+      'Pilih WP dari daftar atau penanda di peta. Information mengatur isi catatan; Direction mengatur diagram arah.'],
+    ['event','Event','Lengkapi identitas dan pengaturan rally',
+      'Tanggal, jam start, pembulatan jarak, sampul, peringatan, dan logo tetap memakai pengaturan aplikasi asli.'],
+    ['files','Berkas','Simpan cadangan proyek',
+      'Simpan proyek sebagai JSON sebelum pembaruan atau perubahan besar. GPX untuk jalur, CSV untuk tabel data.']
+  ];
+  const groups={};
+  const buttons={};
+  let active='route';
+
+  function show(key){
+    if(!groups[key])return;
+    active=key;
+    for(const k of Object.keys(groups)){
+      groups[k].hidden=k!==key;
+      buttons[k].setAttribute('aria-pressed',String(k===key));
+    }
+  }
+
+  for(const [key,title,ht,description] of specs){
+    const group=el('section','rbux-group');
+    group.id='rbux-group-'+key;
+    group.setAttribute('aria-label',title);
+    group.append(help(ht,description));
+    panel.append(group);
+    groups[key]=group;
+    const b=button(title,()=>show(key));
+    b.setAttribute('aria-controls',group.id);
+    nav.append(b);
+    buttons[key]=b;
+  }
+
+  groups.route.append(route);
+  groups.wp.append(wp,editor);
+  groups.event.append(rally,cover);
+  groups.files.append(files);
+
+  // Pertahankan setiap elemen asli yang mungkin ditambahkan di versi berikutnya.
+  for(const node of originalBoxes){
+    if(![route,rally,cover,wp,editor,files].includes(node)){
+      groups.event.append(node);
+    }
+  }
+
+  // Buka pengaturan lanjutan hanya bila pengguna memerlukannya.
+  // Elemen asli dipindah, bukan disalin; ID dan event handler tetap dipakai.
+  const seg=document.getElementById('segMode');
+  const snap=document.getElementById('snapMax');
+  if(seg&&snap){
+    const segmentLabel=seg.closest('label');
+    const snapLabel=snap.closest('label');
+    if(segmentLabel&&snapLabel){
+      const advanced=el('details','autobox');
+      advanced.style.marginTop='12px';
+      advanced.append(el('summary','','Pengaturan lanjutan rute'));
+      route.insertBefore(advanced,segmentLabel);
+      advanced.append(segmentLabel,snapLabel);
+    }
+  }
+
+  const topbar=document.querySelector('.topbar');
+  const print=document.getElementById('btnPrint');
+  if(topbar){
+    const actions=el('div','rbux-top-actions');
+    actions.setAttribute('aria-label','Berkas proyek');
+    actions.append(
+      proxy('Simpan proyek','fSave','btn'),
+      proxy('Buka proyek','fOpen','btn')
+    );
+    topbar.insertBefore(actions,print||null);
+
+    const network=el('span','rbux-network');
+    network.setAttribute('role','status');
+    function networkState(){
+      const offline=navigator.onLine===false;
+      network.textContent=offline?'Browser offline':'Browser online';
+      network.classList.toggle('offline',offline);
+      network.title=offline
+        ?'Rute daring dan peta baru mungkin tidak tersedia.'
+        :'Status jaringan browser, bukan jaminan server peta dapat dijangkau.';
+    }
+    topbar.append(network);
+    window.addEventListener('online',networkState);
+    window.addEventListener('offline',networkState);
+    networkState();
+  }
+
+  const mapwrap=document.getElementById('mapwrap');
+  if(mapwrap){
+    const tools=el('div','rbux-map-tools');
+    tools.setAttribute('aria-label','Alat peta');
+    const ids=['btnPanel','btnFocus','btnGuide','btnAnc'];
+    for(const id of ids){
+      const original=document.getElementById(id);
+      if(original)tools.append(original);
+    }
+    mapwrap.append(tools);
+  }
+
+  const subnav=el('nav','rbux-subnav');
+  subnav.setAttribute('aria-label','Navigasi editor waypoint');
+  function jump(selector){
+    const target=editor.querySelector(selector);
+    if(!target)return;
+    target.scrollIntoView({
+      behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
+      block:'start'
+    });
+  }
+  subnav.append(
+    button('Information',()=>jump('.sechd.info')),
+    button('Direction',()=>jump('.sechd.dir')),
+    button('Seksi / TC',()=>jump('#secBox'))
+  );
+  const editorHeader=editor.querySelector('.edhead');
+  if(editorHeader)editorHeader.after(subnav);
+
+  // Pemilihan WP mengarahkan pengguna ke panel editor yang relevan.
+  list.addEventListener('click',event=>{
+    if(event.target.closest('.wpitem'))show('wp');
+  });
+  const title=document.getElementById('edTitle');
+  if(title){
+    const titleObserver=new MutationObserver(()=>{
+      if(!editor.hidden)show('wp');
+    });
+    titleObserver.observe(title,{childList:true,characterData:true,subtree:true});
+  }
+  const visibilityObserver=new MutationObserver(()=>{
+    if(!editor.hidden)show('wp');
+  });
+  visibilityObserver.observe(editor,{attributes:true,attributeFilter:['hidden']});
+
+  const totals=document.getElementById('totals');
+  if(totals){
+    const sync=()=>{summary.textContent=totals.textContent||'Belum ada waypoint';};
+    new MutationObserver(sync).observe(totals,{
+      childList:true,characterData:true,subtree:true
+    });
+    sync();
+  }
+
+  const survey=document.getElementById('survey');
+  if(survey){
+    const row=el('div','rbux-survey-title');
+    const collapse=button('Ringkas',()=>{
+      const collapsed=survey.classList.toggle('rbux-collapsed');
+      collapse.textContent=collapsed?'Tampilkan kontrol':'Ringkas';
+      collapse.setAttribute('aria-expanded',String(!collapsed));
+    });
+    collapse.setAttribute('aria-expanded','true');
+    row.append(el('strong','','Survei lapangan / GPS'),collapse);
+    survey.prepend(row);
+    const rec=document.getElementById('svRec');
+    if(rec)rec.addEventListener('click',()=>{
+      survey.classList.remove('rbux-collapsed');
+      collapse.textContent='Ringkas';
+      collapse.setAttribute('aria-expanded','true');
+    });
+  }
+
+  const up=document.getElementById('edUp');
+  const down=document.getElementById('edDown');
+  if(up)up.setAttribute('aria-label','Pindahkan waypoint ke urutan sebelumnya');
+  if(down)down.setAttribute('aria-label','Pindahkan waypoint ke urutan berikutnya');
+
+  const tabMap=document.getElementById('tab-map');
+  const tabRB=document.getElementById('tab-rb');
+  if(tabMap)tabMap.setAttribute('aria-controls','view-map');
+  if(tabRB)tabRB.setAttribute('aria-controls','view-rb');
+
+  const split=document.getElementById('split');
+  if(split)split.setAttribute('aria-label','Pengatur lebar panel');
+
+  // Status aktif semua tombol toggle dicerminkan untuk pembaca layar.
+  const toggles=Array.from(document.querySelectorAll('.toggle,#btnAnc'));
+  for(const toggle of toggles){
+    const sync=()=>toggle.setAttribute('aria-pressed',
+      String(toggle.classList.contains('on')));
+    new MutationObserver(sync).observe(toggle,{
+      attributes:true,attributeFilter:['class']
+    });
+    sync();
+  }
+
+  // Latar modal dan tombol Escape; logika cetak asli tidak diganti.
+  for(const id of ['cvDlg','printDlg']){
+    const dialog=document.getElementById(id);
+    if(!dialog)continue;
+    const inner=dialog.querySelector('[role="dialog"]');
+    if(!inner)continue;
+    inner.tabIndex=-1;
+    let previous=null;
+    new MutationObserver(()=>{
+      if(!dialog.hidden){
+        previous=document.activeElement;
+        inner.focus({preventScroll:true});
+      }else if(previous&&previous.isConnected){
+        previous.focus({preventScroll:true});
+      }
+    }).observe(dialog,{attributes:true,attributeFilter:['hidden']});
+
+    inner.addEventListener('keydown',event=>{
+      if(event.key!=='Tab')return;
+      const focusable=Array.from(inner.querySelectorAll(
+        'button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]'
+      )).filter(node=>node.getClientRects().length&&!node.hidden);
+      if(!focusable.length){event.preventDefault();inner.focus();return;}
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(event.shiftKey&&(document.activeElement===first||document.activeElement===inner)){
+        event.preventDefault();last.focus();
+      }else if(!event.shiftKey&&document.activeElement===last){
+        event.preventDefault();first.focus();
+      }
+    });
+  }
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    const dialogs=['printDlg','cvDlg'];
+    for(const id of dialogs){
+      const node=document.getElementById(id);
+      if(node&&!node.hidden){node.hidden=true;break;}
+    }
+  });
+
+  show('route');
 })();
 </script>
 </body>
