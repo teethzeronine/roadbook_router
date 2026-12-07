@@ -1338,7 +1338,14 @@ const parseExtras=s=>String(s||'').split(/[,;\s]+/).filter(x=>x!=='').map(Number
 
 /* ---------- hitung ---------- */
 /* ---------- gambar rute mengikuti jejak peta ---------- */
-const objsFor=(w,r)=>{const m=w.tulip.objs||[];if(!w.tulip.follow||!r||!r.trk)return m;return m.some(o=>o.k==='path')?m:r.trk.concat(m);};
+/* Jejak rute hanya menggantikan gambar otomatis untuk tipe yang memang digambar dari jejak (persimpangan, bundaran, putar balik biasa).
+   Tipe fork / parallel / merge / grid, jalan ber-separator, atau opsi putar balik khusus tetap memakai gambar otomatis tipenya. */
+const trkOk=(w,r)=>{const t=w.tulip,ty=r&&r.type;
+  if(ty==='fork'||ty==='parallel'||ty==='merge'||ty==='grid')return false;
+  if(t.median||t.medRiver)return false;
+  if(ty==='uturn'&&t.uEnd)return false;
+  return true;};
+const objsFor=(w,r)=>{const m=w.tulip.objs||[];if(!w.tulip.follow||!r||!r.trk||!trkOk(w,r))return m;return m.some(o=>o.k==='path')?m:r.trk.concat(m);};
 function rdp(pts,eps){
   if(pts.length<3)return pts.slice();
   const a=pts[0],b=pts[pts.length-1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;let mi=0,md=-1;
