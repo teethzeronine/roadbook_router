@@ -1,0 +1,11 @@
+{
+  "publicKey": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "oGVC1_w2LhCSCQR8wLzFYKREYeSFeKw87zitNOfdoIg",
+    "y": "WNIvxAXCUk6h5oCJlEkUFunQqLxolqjSgese126grE4"
+  },
+  "kodeKey": "V17BYj1syWxC95S7y_Pdci61hHvi0Zb4I4Yhb4gdQQg",
+  "wa": "628165417696",
+  "namaPenjual": "AbeOki"
+}
