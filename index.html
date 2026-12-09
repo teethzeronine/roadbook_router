@@ -842,9 +842,10 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
   <div class="lid" id="lockId">-----</div>
   <div class="lrow"><button class="btn" type="button" id="lockCopy">Salin ID</button><a class="btn" id="lockWa" target="_blank" rel="noopener" hidden>Hubungi Admin</a></div>
   <p class="hint" style="margin:14px 0 4px">Kirim ID ini ke admin untuk mendapat kode aktivasi, lalu tempel kodenya di sini.</p>
-  <textarea id="lockCode" spellcheck="false" autocomplete="off" placeholder="Tempel kode aktivasi di sini"></textarea>
+  <textarea id="lockCode" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Tempel kode aktivasi di sini"></textarea>
+  <div class="lfp" id="lockCnt">0 karakter</div>
   <div class="lmsg" id="lockMsg"></div>
-  <div class="lrow"><button class="btn primary" type="button" id="lockGo">Aktifkan</button></div>
+  <div class="lrow"><button class="btn" type="button" id="lockPaste">Tempel dari clipboard</button><button class="btn primary" type="button" id="lockGo">Aktifkan</button></div>
   <p class="lfp" id="lockFp"></p>
 </div></div>
 <div class="pdlg" id="aboutDlg" hidden><div class="pbox abox" role="dialog" aria-modal="true" aria-label="Tentang aplikasi">
@@ -3168,11 +3169,11 @@ async function loadCfg(){
 async function verifyCode(raw){
   const code=String(raw||'').trim();
   if(!code||!cfg)return null;
-  const compact=code.toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(code.length>40){ // permanen
+  const compact=code.toUpperCase().replace(/[^A-Z0-9]/g,''),flat=code.replace(/[^A-Za-z0-9_-]/g,'');
+  if(flat.length>40){ // permanen
     try{
       const pk=cfg.publicKey,key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:pk.x,y:pk.y,ext:true},{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
-      const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b64u2bytes(code.replace(/\s+/g,'')),new TextEncoder().encode('RB1|'+devId));
+      const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b64u2bytes(flat),new TextEncoder().encode('RB1|'+devId));
       return ok?{type:'full'}:null;
     }catch(e){return null;}
   }
@@ -3226,6 +3227,9 @@ async function init(){
 }
 $('lockCopy').onclick=async()=>{try{await navigator.clipboard.writeText(fmt(devId));$('lockMsg').className='lmsg ok';$('lockMsg').textContent='ID disalin';}catch(e){$('lockMsg').textContent='Salin manual dari kotak ID';}};
 $('lockGo').onclick=()=>{const v=$('lockCode').value;if(!v.trim()){$('lockMsg').className='lmsg bad';$('lockMsg').textContent='Tempel kode aktivasi dulu.';return;}evaluate(v,true).then(()=>{if(state.mode!=='locked'){$('lockMsg').className='lmsg ok';$('lockCode').value='';}});};
+const cnt=()=>{const n=$('lockCode').value.replace(/\s+/g,'').length;$('lockCnt').textContent=n+' karakter'+(n===86?' (kode permanen lengkap)':n===19||n===16?' (kode percobaan)':n?' (kode permanen seharusnya 86 karakter, percobaan 16)':'');};
+$('lockCode').addEventListener('input',cnt);$('lockCode').addEventListener('paste',()=>setTimeout(cnt,0));
+$('lockPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('lockCode').value=t.trim();cnt();$('lockMsg').className='lmsg ok';$('lockMsg').textContent='Kode ditempel, klik Aktifkan.';}catch(e){$('lockMsg').className='lmsg bad';$('lockMsg').textContent='Browser tidak mengizinkan tempel otomatis. Klik di kotak kode lalu tekan Ctrl+V (di HP: tekan lama lalu Tempel).';}};
 $('btnBug').onclick=()=>{const h=$('btnBug').dataset.href;if(h)window.open(h,'_blank','noopener');};
 const recheck=()=>{if(cfg&&state.mode!=='locked'||state.mode==='locked'&&cfg)evaluate(ls.get(LIC_KEY)||'',false);};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck();});
