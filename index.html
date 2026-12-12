@@ -738,6 +738,7 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
           <div class="selbar" id="selBar" hidden>
             <b id="dSelName">Objek</b>
             <label class="f" id="dSymWrap" hidden>Simbol di tulip (Direction)<select id="dSym"></select></label>
+            <label class="f" id="dLimWrap" style="max-width:110px" hidden>Batas (km/jam)<input id="dLim" class="num-in" type="text" maxlength="4" placeholder="40"></label>
             <label class="f" id="dTxtWrap" hidden>Teks<input id="dTxt" type="text" maxlength="14"></label>
             <label class="f" id="dBlkWrap" hidden>Jenis<select id="dBlk"><option value="tembok">Tembok</option><option value="bangunan">Bangunan</option><option value="lapangan">Lapangan</option><option value="sungai">Sungai</option><option value="lain">Hitam</option></select></label>
             <label class="f" id="dSizeWrap" hidden><span id="dSizeLbl">Ukuran</span><input id="dSize" class="num-in" type="number" step="0.5" min="0.3"></label>
@@ -1003,7 +1004,7 @@ function tulipSVG(type,exitRel,extras,median,river,lake,uEnd,along,side,lights,m
     else if(b.k==='path'&&b.pts&&b.pts.length>1){const q=b.pts.slice(),e=q[q.length-1],v=vec(q[q.length-2],e),ang=Math.atan2(v.u[0],-v.u[1])*180/Math.PI;q[q.length-1]=[e[0]-v.u[0]*10,e[1]-v.u[1]*10];o+='<path d="'+pathD(q,b.c,b.r!=null?b.r:9)+'" fill="none" stroke="#111" stroke-width="3.4"/>'+arrowTip(e[0],e[1],ang);}
     else if(b.k==='light'&&b.a)o+='<g transform="translate('+rnd(b.a[0])+' '+rnd(b.a[1])+') rotate('+(b.rot||0)+') scale('+(b.sx||1)+' '+(b.sy||1)+')">'+lightG(0,0)+'</g>';
     else if(b.k==='bridge'&&b.a&&b.b){const v=vec(b.a,b.b),n=[-v.u[1],v.u[0]],hw=b.w||9,hl=b.l||6;[1,-1].forEach(sg=>{const pp=[P2(b.a,v.u,n,-hl,sg*(hw+5)),P2(b.a,v.u,n,-hl,sg*hw),P2(b.a,v.u,n,hl,sg*hw),P2(b.a,v.u,n,hl,sg*(hw+5))];o+='<polyline points="'+pp.map(q=>rnd(q[0])+','+rnd(q[1])).join(' ')+'" fill="none" stroke="#111" stroke-width="2.6" stroke-linejoin="miter"/>';});}
-    else if(b.k==='sym'&&b.a&&typeof SYM!=='undefined'&&SYM[b.s]){const zw=b.sx||b.z||16,zh=b.sy||b.z||16,sm=SYM[b.s],body=typeof sm.d==='function'?sm.d({}):sm.d;o+='<g transform="rotate('+(b.rot||0)+' '+rnd(b.a[0])+' '+rnd(b.a[1])+')"><svg x="'+rnd(b.a[0]-zw/2)+'" y="'+rnd(b.a[1]-zh/2)+'" width="'+zw+'" height="'+zh+'" viewBox="0 0 40 40" preserveAspectRatio="none" fill="#000" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" overflow="visible">'+body+'</svg></g>';}
+    else if(b.k==='sym'&&b.a&&typeof SYM!=='undefined'&&SYM[b.s]){const zw=b.sx||b.z||16,zh=b.sy||b.z||16,sm=SYM[b.s],body=typeof sm.d==='function'?sm.d({limit:b.limit}):sm.d;o+='<g transform="rotate('+(b.rot||0)+' '+rnd(b.a[0])+' '+rnd(b.a[1])+')"><svg x="'+rnd(b.a[0]-zw/2)+'" y="'+rnd(b.a[1]-zh/2)+'" width="'+zw+'" height="'+zh+'" viewBox="0 0 40 40" preserveAspectRatio="none" fill="#000" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" overflow="visible">'+body+'</svg></g>';}
     else if(b.k==='txt'&&b.a)o+='<text transform="rotate('+(b.rot||0)+' '+rnd(b.a[0])+' '+rnd(b.a[1])+')" x="'+rnd(b.a[0])+'" y="'+rnd(b.a[1])+'" font-size="'+Math.max(3,b.z||9)+'" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#111" stroke="#fff" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round" font-family="Arial,Helvetica,sans-serif">'+String(b.s||'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))+'</text>';
   });
   OB.forEach(b=>{   // jalan layang/jembatan di ATAS jalur kita: digambar paling atas, menutupi jalur yang lewat di bawahnya
@@ -2425,7 +2426,7 @@ function bind(){
   const sec=()=>{const w=cur();return w.sec||(w.sec={});};
   const rp=()=>{const w=cur();return w.rph||(w.rph={});};
   $('#eName').oninput=e=>{cur().name=e.target.value;update({keepEditor:true});};
-  $('#xsList').onchange=e=>{const w=cur(),r=e.target.closest('.xs');if(!w||!r||e.target.dataset.f!=='k')return;w.xs[+r.dataset.i]={k:e.target.value,limit:'40'};drawXs();update({keepEditor:true});};
+  $('#xsList').onchange=e=>{const w=cur(),r=e.target.closest('.xs');if(!w||!r||e.target.dataset.f!=='k')return;{const old=w.xs[+r.dataset.i]||{},keep=(e.target.value==='batas'||e.target.value==='batas_akhir')&&(old.k==='batas'||old.k==='batas_akhir');w.xs[+r.dataset.i]={k:e.target.value,limit:keep?(old.limit||'40'):'40'};}drawXs();update({keepEditor:true});};
   $('#xsList').oninput=e=>{const w=cur(),r=e.target.closest('.xs');if(!w||!r)return;if(e.target.dataset.f==='txt'){w.xs[+r.dataset.i].txt=e.target.value.slice(0,120);r.querySelector('.prev').innerHTML='<b style="font-size:11px">Aa</b>';update({keepEditor:true});return;}if(e.target.dataset.f==='sz'){const v=Math.max(8,Math.min(60,+e.target.value||11));w.xs[+r.dataset.i].sz=v;r.querySelector('.szv').textContent=v+' mm';update({keepEditor:true});return;}if(e.target.dataset.f!=='limit')return;w.xs[+r.dataset.i].limit=e.target.value;r.querySelector('.prev').innerHTML=symSvg(w.xs[+r.dataset.i].k,{limit:e.target.value});update({keepEditor:true});};
   $('#xsList').onclick=e=>{const w=cur();if(!w||e.target.dataset.f!=='del')return;w.xs.splice(+e.target.closest('.xs').dataset.i,1);drawXs();update({keepEditor:true});};
   $('#eLL').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}};
@@ -2553,7 +2554,7 @@ function bind(){
   const syncSize=()=>{const o=curObj(),c=o&&SZ[o.k];if(c)$('#dSize').value=c.get(o);if(o&&ROTK[o.k])$('#dRot').value=o.rot||0;};
   const syncProps=()=>{const o=curObj();$('#selBar').hidden=!o;if(!o)return;
     $('#dSelName').textContent=NAMES[o.k]||o.k;
-    $('#dSymWrap').hidden=o.k!=='sym';$('#dTxtWrap').hidden=o.k!=='txt';$('#dBlkWrap').hidden=o.k!=='blok';
+    $('#dSymWrap').hidden=o.k!=='sym';$('#dLimWrap').hidden=!(o.k==='sym'&&(o.s==='batas'||o.s==='batas_akhir'));if(o.k==='sym')$('#dLim').value=o.limit||'';$('#dTxtWrap').hidden=o.k!=='txt';$('#dBlkWrap').hidden=o.k!=='blok';
     const c=SZ[o.k];$('#dSizeWrap').hidden=!c;if(c){$('#dSizeLbl').textContent=c.l;}$('#dRotWrap').hidden=!ROTK[o.k];syncSize();
     const line=o.k==='path'||o.k==='road';$('#dCornerWrap').hidden=!line;$('#dDashWrap').hidden=o.k!=='road';
     if(line){$('#dCorner').value=o.c||'bulat';$('#dRadWrap').hidden=(o.c||'bulat')!=='bulat';$('#dRad').value=o.r!=null?o.r:(o.k==='path'?9:7);$('#dDash').checked=!!o.d;}else $('#dRadWrap').hidden=true;
@@ -2586,7 +2587,8 @@ function bind(){
   big.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';};
   big.ondrop=e=>{e.preventDefault();const s=e.dataTransfer.getData('text/plain')||'';if(s.startsWith('rbadd:'))addAt(s.slice(6),toUnits(e));};
   $('#dSym').innerHTML=symKeys(false).map(k=>'<option value="'+k+'">'+esc(SYM[k].id)+'</option>').join('');
-  $('#dSym').onchange=e=>{const o=curObj();if(o&&o.k==='sym'){o.s=e.target.value;lastSym=o.s;commit();}};
+  $('#dSym').onchange=e=>{const o=curObj();if(o&&o.k==='sym'){o.s=e.target.value;lastSym=o.s;commit();syncProps();}};
+  $('#dLim').oninput=e=>{const o=curObj();if(o&&o.k==='sym'){o.limit=e.target.value.slice(0,4);drawTulipPrev();}};$('#dLim').onchange=commit;
   $('#dBlk').onchange=e=>{const o=curObj();if(o&&o.k==='blok'){o.t=e.target.value;commit();}};
   $('#dTxt').oninput=e=>{const o=curObj();if(o&&o.k==='txt'){o.s=e.target.value;drawTulipPrev();}};$('#dTxt').onchange=commit;
   $('#dSize').oninput=e=>{const o=curObj(),c=o&&SZ[o.k],v=parseFloat(e.target.value);if(c&&isFinite(v)&&v>0){c.set(o,v);drawTulipPrev();}};$('#dSize').onchange=commit;
