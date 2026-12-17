@@ -659,6 +659,14 @@ ol.qs li b{font-weight:600}
 .qsact{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .qstip{margin:10px 0 0;font-size:13px;color:var(--muted)}
 </style>
+<style id="tul-style">
+.tulbox{max-width:min(1040px,96vw);max-height:94vh;overflow:auto;padding:12px 16px}
+.tulhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}.tulhead h3{margin:0;font-size:1.05rem}
+#tulHost .edcol{display:block;min-width:0;border:0;padding:0}
+#tulHost .bigprev{width:min(100%,720px);max-width:720px}
+.rw .c-d{cursor:pointer}
+@media print{#tulDlg{display:none!important}}
+</style>
 </head>
 <body class="locked">
 
@@ -987,6 +995,10 @@ ol.qs li b{font-weight:600}
   <div class="lmsg" id="lockMsg"></div>
   <div class="lrow"><button class="btn" type="button" id="lockPaste">Tempel dari clipboard</button><button class="btn primary" type="button" id="lockGo">Aktifkan</button></div>
   <p class="lfp" id="lockFp"></p>
+</div></div>
+<div class="pdlg" id="tulDlg" hidden><div class="pbox tulbox" role="dialog" aria-modal="true" aria-label="Edit tulip">
+  <div class="tulhead"><button class="btn small" type="button" id="tulPrev" title="WP sebelumnya">‹ WP</button><h3 id="tulTitle">Tulip</h3><button class="btn small" type="button" id="tulNext" title="WP berikutnya">WP ›</button><span style="flex:1"></span><button class="btn primary" type="button" id="tulClose">Selesai</button></div>
+  <div id="tulHost"></div>
 </div></div>
 <div class="pdlg" id="qsDlg" hidden><div class="pbox qsbox" role="dialog" aria-modal="true" aria-label="Panduan mulai cepat">
   <h3>Mulai cepat</h3>
@@ -1870,6 +1882,29 @@ function bindLayout(){
     if(rw)select(+rw.dataset.i,true);
   });
   $('#rbAdd').onclick=()=>rbInsert(sel!=null&&S.wps[sel]?sel:null);
+  /* pop-up edit tulip: klik ganda kolom Direction di roadbook */
+  const tulDlg=$('#tulDlg'),colDir=$('#colDir'),dockCol=$('#colInfo');
+  function tulTitle(){$('#tulTitle').textContent='Tulip WP '+(sel+1)+(S.wps[sel]&&S.wps[sel].name?' · '+S.wps[sel].name:'');$('#tulPrev').disabled=!(sel>0);$('#tulNext').disabled=!(sel<S.wps.length-1);}
+  function openTul(i){
+    if(!S.wps[i])return;
+    if(sel!==i)select(i,false);
+    if(tulDlg.hidden){$('#tulHost').appendChild(colDir);tulDlg.hidden=false;}
+    tulTitle();drawTulipPrev();
+  }
+  function closeTul(){
+    if(tulDlg.hidden)return;
+    tulDlg.hidden=true;
+    dockCol.after(colDir);
+    drawTulipPrev();
+  }
+  window.__tulClose=closeTul;
+  $('#pages').addEventListener('dblclick',e=>{
+    const c=e.target.closest('.rw[data-i] .c-d');if(!c)return;
+    e.preventDefault();openTul(+c.closest('.rw').dataset.i);
+  });
+  $('#tulClose').onclick=closeTul;
+  $('#tulPrev').onclick=()=>{if(sel>0){select(sel-1,false);tulTitle();drawTulipPrev();}};
+  $('#tulNext').onclick=()=>{if(sel<S.wps.length-1){select(sel+1,false);tulTitle();drawTulipPrev();}};
   /* urungkan / ulangi, bantuan, status simpan */
   $('#btnUndo').onclick=undo;$('#btnRedo').onclick=redo;
   $('#btnHelp').onclick=openQs;
@@ -3421,7 +3456,7 @@ initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();hInit();
   }
 
   // Latar modal dan tombol Escape; logika cetak asli tidak diganti.
-  for(const id of ['cvDlg','printDlg','aboutDlg','qsDlg']){
+  for(const id of ['cvDlg','printDlg','aboutDlg','qsDlg','tulDlg']){
     const dialog=document.getElementById(id);
     if(!dialog)continue;
     const inner=dialog.querySelector('[role="dialog"]');
@@ -3454,6 +3489,7 @@ initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();hInit();
   document.addEventListener('keydown',event=>{
     if(event.key!=='Escape')return;
     const dialogs=['aboutDlg','printDlg','cvDlg'];
+    if(window.__tulClose&&!document.getElementById('tulDlg').hidden){window.__tulClose();return;}
     for(const id of dialogs){
       const node=document.getElementById(id);
       if(node&&!node.hidden){node.hidden=true;break;}
