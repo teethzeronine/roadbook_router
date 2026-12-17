@@ -495,8 +495,8 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
   }
   .survey{
     border-radius:12px;padding:10px 12px;
-    box-shadow:0 3px 16px rgba(0,0,0,.14);
-    max-width:560px;
+    box-shadow:0 8px 28px rgba(0,0,0,.35);
+    max-width:430px;right:auto;z-index:1300;
   }
   .survey .btn,.survey .toggle,.survey select{border-radius:7px}
   .survey .st{font-size:11.5px;line-height:1.5}
@@ -504,6 +504,7 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
     display:flex;justify-content:space-between;align-items:center;gap:10px;
   }
   .rbux-survey-title strong{font-size:12px}
+  .rbux-survey-acts{display:flex;gap:2px;align-items:center}
   .rbux-survey-title button{
     border:0;background:transparent;color:var(--muted);
     padding:3px 6px;font-size:12px;min-height:28px;
@@ -554,6 +555,110 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
   .rbux-map-tools,.rbux-subnav{display:none!important}
 }
 </style>
+<style id="rbws-style">
+/* Ruang kerja: peta + roadbook berdampingan, editor 3 bagian (Information / Direction / Seksi-TC) di bawah */
+main{flex-direction:column}
+.stage{flex:1 1 auto;min-height:0;min-width:0;display:flex}
+.vsplit{display:none;flex:none;width:7px;cursor:col-resize;background:var(--line);touch-action:none}
+.vsplit:hover,.vsplit.drag,.hsplit:hover,.hsplit.drag{background:var(--accent)}
+body[data-layout="both"] .vsplit{display:block}
+body[data-layout="both"] #view-map{flex:0 0 var(--mw,50%);position:relative;min-width:0;max-width:78%}
+body[data-layout="both"] #view-rb{flex:1 1 0;min-width:0}
+body[data-layout="both"] #split{display:none}
+body[data-layout="both"] .panel{position:absolute;top:0;bottom:0;right:0;width:min(var(--pw,420px),94%);z-index:1200;box-shadow:-8px 0 22px rgba(0,0,0,.3)}
+.dock{flex:none;position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border-top:1px solid var(--line)}
+.dock:has(#editor:not([hidden])){height:var(--dh,clamp(250px,38vh,460px))}
+.dock.min:has(#editor:not([hidden])){height:auto}
+.dock.min .edcols{display:none}
+.hsplit{position:absolute;left:0;right:0;top:-4px;height:8px;z-index:20;cursor:row-resize;touch-action:none;background:transparent}
+.dock:not(:has(#editor:not([hidden]))) .hsplit{display:none}
+.dock>#editor{flex:1;min-height:0;display:flex;flex-direction:column;border:0;border-radius:0;padding:8px 12px 0;background:var(--panel)}
+.dock>#editor[hidden]{display:none}
+.dockempty{margin:0;padding:9px 14px;color:var(--muted);font-size:13.5px}
+#editor:not([hidden])~.dockempty{display:none}
+.dock .edhead{flex:none;margin-bottom:6px;flex-wrap:wrap;justify-content:flex-start;gap:6px 14px}
+.dock .edhead b{font-size:21px;min-width:58px}
+.dock .edname{flex:1 1 200px;max-width:380px}
+.dock .edname input{padding:4px 8px}
+.dock .edtools{margin-left:auto}
+.dock .edcols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.9fr);gap:0 12px}
+.dock .edcol{min-height:0;overflow:auto;padding:0 10px 16px 0;border-right:1px solid var(--line)}
+.dock .edcol:last-child{border-right:0;padding-right:0}
+.dock .edcol>.sechd{position:sticky;top:0;z-index:3;margin:0 0 8px;padding:6px 0;background:var(--panel);border-top:0;border-bottom:2px solid var(--line)}
+.sechd.sec .bdg{background:#0f6e5e}
+.dock #secBox{margin-top:0;border-top:0;padding-top:0}
+.dock #nsWrap{display:block;line-height:1.35}.dock #nsWrap input{margin-right:6px}
+.dock .bigprev{width:min(100%,400px);max-width:400px}
+.dock .freebox{padding:6px 8px}
+.dock .autobox{padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+@media screen and (min-width:761px){
+  .rbbar{position:sticky;top:0;z-index:6}
+  body[data-layout="both"] .rbbar{max-width:none;margin:0 0 8px;padding:5px 8px;gap:4px 12px;border-radius:6px}
+  body[data-layout="both"] .rbbar label{font-size:12.5px;gap:4px}
+  body[data-layout="both"] .rbbar select{padding:2px 4px}
+  body[data-layout="both"] .rbbar{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
+  body[data-layout="both"] .rbbar>*{flex:none}
+  #view-rb{scrollbar-gutter:stable}
+}
+@media screen{
+  .rw{position:relative;cursor:pointer}
+  .rw.sel::after{content:"";position:absolute;inset:0;border:1.1mm solid #f2a900;pointer-events:none;z-index:3}
+  .rw:hover:not(.sel)::after{content:"";position:absolute;inset:0;border:.5mm dashed rgba(15,110,94,.75);pointer-events:none;z-index:3}
+  .rwadd{position:absolute;left:50%;bottom:.6mm;transform:translateX(-50%);z-index:5;opacity:0;font:700 3.3mm/1 Arial,sans-serif;padding:.9mm 2.4mm;border:.3mm solid #0f6e5e;border-radius:1.4mm;background:#0f6e5e;color:#fff;cursor:pointer;box-shadow:0 .4mm 1.2mm rgba(0,0,0,.35)}
+  .rw:hover .rwadd,.rwadd:focus-visible{opacity:1}
+}
+@media screen and (hover:none){.rwadd{opacity:.9}}
+@media (max-width:999px){#tab-both{display:none}}
+@media (max-width:760px){
+  .stage{display:block}
+  .vsplit,.hsplit{display:none!important}
+  .dock,.dock:has(#editor:not([hidden])){height:auto}
+  .dock>#editor{display:block;overflow:visible}
+  .dock>#editor[hidden]{display:none}
+  .dock .edcols{display:block}
+  .dock .edcol{overflow:visible;border-right:0;border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:12px}
+  .dock .edcol>.sechd{position:static}
+  .dock .edname{max-width:none}
+  #dockMin{display:none}
+}
+@media print{
+  main,.stage{display:block!important;height:auto!important}
+  .dock,.hsplit,.vsplit,.rwadd{display:none!important}
+  body[data-layout] #view-rb{display:block!important;flex:none!important;padding:0!important;overflow:visible!important;max-width:none!important}
+  .rw.sel::after,.rw:hover::after{display:none!important}
+  .rw{cursor:auto}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<style id="rbux2-style">
+.uredo{display:inline-flex;gap:4px}
+@media (max-width:1500px){.rbux-network{display:none!important}}
+@media (max-width:760px){.appfoot{flex-wrap:wrap}}
+.uredo .btn{min-width:40px;padding:7px 10px;font-size:18px;line-height:1}
+.uredo .btn:disabled{opacity:.38;cursor:default}
+.savestat{border:0;background:none;padding:2px 4px;font-size:12px;color:var(--muted);text-align:left;max-width:300px;line-height:1.25;border-radius:4px}
+.savestat:hover{text-decoration:underline}
+.appfoot .savestat{color:var(--muted);text-decoration:none;font-size:11.5px;white-space:nowrap}.appfoot .savestat:hover{text-decoration:underline}
+.appfoot .savestat.warn{color:#b45309;font-weight:600}.appfoot .savestat.bad{color:var(--danger);font-weight:700}
+@media (prefers-color-scheme:dark){.appfoot .savestat.warn{color:#f2b53a}}
+.svhelp{border-top:1px solid var(--line);padding-top:6px;font-size:12.5px}
+.svhelp summary{cursor:pointer;font-weight:600}
+.svhelp ol{margin:6px 0 0;padding-left:20px;line-height:1.45}
+.svhelp li{margin-bottom:3px}
+.survey.rbux-collapsed .svhelp{display:none}
+.qsbox{max-width:560px}
+.qsbox h3,.qscard h3{margin:0 0 6px;font:700 22px var(--f-head);letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+ol.qs{margin:8px 0;padding:0;list-style:none;counter-reset:qs;text-align:left}
+ol.qs li{counter-increment:qs;position:relative;padding:6px 8px 6px 40px;margin-bottom:4px;border-radius:8px;font-size:14px;line-height:1.4;color:var(--ink)}
+ol.qs li::before{content:counter(qs);position:absolute;left:8px;top:6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--f-head);background:var(--line);color:var(--ink)}
+ol.qs li.done{color:var(--muted)}ol.qs li.done::before{content:"✓";background:var(--accent);color:var(--accent-ink)}
+ol.qs li.cur{background:rgba(242,169,0,.16);outline:1px solid var(--sel)}ol.qs li.cur::before{background:var(--sel);color:#1b1300}
+ol.qs li b{font-weight:600}
+.qscard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;max-width:640px;margin:20px auto;color:var(--ink);text-align:left}
+.qscard .hint{display:block;margin:8px 0 0}
+.qsact{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.qstip{margin:10px 0 0;font-size:13px;color:var(--muted)}
+</style>
 </head>
 <body class="locked">
 
@@ -561,20 +666,28 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
   <span class="brand"><img class="brandlogo" alt="" src="data:image/png;base64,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">Roadbook</span>
   <input id="evName" type="text" aria-label="Nama event" placeholder="Nama event">
   <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-both" aria-selected="false" type="button" title="Peta dan roadbook berdampingan, editor di bawah">Berdampingan</button>
     <button class="tab" role="tab" id="tab-map" aria-selected="true" type="button">Peta &amp; WP</button>
     <button class="tab" role="tab" id="tab-rb" aria-selected="false" type="button">Roadbook</button>
   </div>
+  <div class="uredo" role="group" aria-label="Urungkan dan ulangi">
+    <button class="btn" id="btnUndo" type="button" disabled aria-label="Urungkan" title="Urungkan (Ctrl+Z)">↶</button>
+    <button class="btn" id="btnRedo" type="button" disabled aria-label="Ulangi" title="Ulangi (Ctrl+Y)">↷</button>
+  </div>
   <button class="btn primary" id="btnPrint" type="button">Cetak / PDF</button>
+  <button class="btn" id="btnHelp" type="button" aria-label="Panduan mulai cepat" title="Panduan mulai cepat">?</button>
 </header>
 
 <main>
+  <div class="stage" id="stage">
   <section class="view active" id="view-map">
     <div id="mapwrap"><div id="map"></div>
       <button class="btn mapbtn" id="btnPanel" type="button">Sembunyikan panel</button>
       <button class="btn mapbtn" id="btnGuide" type="button" style="left:196px" title="Tampilkan garis arah masuk/keluar tulip pada WP terpilih">Garis arah tulip ✓</button>
       <button class="btn mapbtn" id="btnAnc" type="button" style="left:454px" title="Klik peta untuk menambah titik bantu: rute WP terpilih dipaksa lewat titik itu (bukan WP)">Titik bantu rute: mati</button>
       <button class="btn mapbtn" id="btnFocus" type="button" style="left:340px" title="Zoom dekat ke WP terpilih">Fokus WP</button>
-      <div class="survey" id="survey">
+      <button class="btn mapbtn" id="btnSurvey" type="button" style="left:570px" aria-expanded="false" aria-controls="survey" title="Buka jendela survei lapangan / GPS">Survei GPS</button>
+      <div class="survey" id="survey" hidden role="dialog" aria-label="Survei lapangan / GPS">
         <div class="st" id="svStat">GPS mati</div>
         <div class="sv-row">
           <button class="btn primary rec" id="svRec" type="button">Rekam GPS</button>
@@ -586,6 +699,15 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
           <button class="toggle on" id="svOsm" type="button" title="Setelah WP berikutnya ditandai, WP sebelumnya dianalisis dari data OSM">Auto OSM</button>
           <button class="toggle on" id="svFollow" type="button">Ikuti</button>
         </div>
+        <details class="svhelp" id="svHelp"><summary>Cara pakai (5 langkah)</summary>
+          <ol>
+            <li>Tekan <b>Rekam GPS</b> dan tunggu sinyal.</li>
+            <li>Tekan <b>Tandai WP</b> di titik awal. WP dibuat di posisi GPS Anda saat itu.</li>
+            <li>Sampai di titik berikutnya yang mau ditandai, nyalakan <b>Bahaya</b> dan/atau <b>Separator</b> bila perlu (tombol jadi kuning).</li>
+            <li>Tekan <b>Tandai WP</b>. WP dibuat di posisi GPS Anda saat itu.</li>
+            <li>Kedua tombol mati sendiri setelah WP ditandai. Tipe tulip (Persimpangan, Bundaran, Putar balik) juga kembali ke Persimpangan. Untuk titik berikutnya, nyalakan lagi bila perlu.</li>
+          </ol>
+        </details>
       </div>
     </div>
     <div class="split" id="split" role="separator" aria-orientation="vertical" title="Seret untuk mengubah lebar panel"></div>
@@ -659,19 +781,61 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
         <div class="row" style="margin-top:8px"><button class="btn small" id="btnOsmAll" type="button">Deteksi bundaran/cabang (OSM) semua WP</button></div>
       </div>
 
-      <div class="box" id="editor" hidden>
-        <div class="edhead">
+      <div class="box">
+        <h3>Berkas</h3>
+        <div class="row">
+          <button class="btn small" id="fSave" type="button">Simpan proyek</button>
+          <button class="btn small" id="fOpen" type="button">Buka proyek</button>
+          <button class="btn small" id="fGpxIn" type="button">Impor GPX</button>
+          <button class="btn small" id="fGpxOut" type="button">Ekspor GPX</button>
+          <button class="btn small" id="fCsv" type="button">Ekspor CSV</button>
+          <button class="btn small" id="fRecRef" type="button">Rekaman jadi jalur acuan</button>
+          <button class="btn small" id="fRecClr" type="button">Hapus rekaman GPS</button>
+          <button class="btn small danger" id="fClear" type="button">Hapus semua</button>
+        </div>
+        <input id="fileProj" type="file" accept=".json,application/json" hidden>
+        <input id="fileGpx" type="file" accept=".gpx,application/gpx+xml,text/xml,application/xml" hidden>
+        <p class="hint">Proyek tersimpan otomatis di peramban ini. Impor GPX dari OsmAnd atau Footpath: titik (waypoint) menjadi WP, jalur (track) menjadi acuan jarak.</p>
+      </div>
+    </aside>
+  </section>
+  <div class="vsplit" id="vsplit" role="separator" aria-orientation="vertical" aria-label="Pengatur lebar peta dan roadbook" title="Seret untuk mengubah lebar peta / roadbook"></div>
+
+  <section class="view" id="view-rb">
+    <div style="width:100%">
+      <div class="rbbar">
+        <button class="btn small primary" id="rbAdd" type="button" title="Tambah WP baru langsung dari roadbook. Bisa juga lewat tombol ＋ WP yang muncul di antara baris saat kursor di atas baris.">＋ WP baru</button>
+        <label>Tampilan
+          <select id="zoom"><option value="auto">Sesuai layar</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option></select>
+        </label>
+        <label><input type="checkbox" id="pCover"> Sampul</label>
+        <label><input type="checkbox" id="pItin"> Itinerary</label>
+        <label><input type="checkbox" id="pLegend"> Legenda simbol</label>
+        <label><input type="checkbox" id="pRS"> Halaman foto START–FINISH RS</label>
+        <label><input type="checkbox" id="pHideTc"> Sembunyikan angka TC di header (nama diisi manual)</label>
+      </div>
+      <div class="pages" id="pages"></div>
+    </div>
+  </section>
+  </div>
+  <section class="dock" id="dock" aria-label="Editor waypoint: Information, Direction, dan Seksi / TC">
+    <div class="hsplit" id="hsplit" role="separator" aria-orientation="horizontal" aria-label="Pengatur tinggi editor" title="Seret untuk mengubah tinggi editor. Klik dua kali untuk ciutkan / bentangkan."></div>
+    <div class="box" id="editor" hidden>
+      <div class="edhead">
           <b id="edTitle">WP</b>
+          <label class="f edname">Nama / kode WP<input id="eName" type="text" placeholder="mis. TC 1, RS 1 START"></label>
           <div class="edtools">
             <button class="btn small" id="edIns" type="button" title="Klik tombol ini, lalu klik peta: WP baru masuk tepat setelah WP terpilih">＋ Sisipkan WP setelah ini</button>
             <button class="btn small" id="edUp" type="button" title="Naikkan urutan">↑</button>
             <button class="btn small" id="edDown" type="button" title="Turunkan urutan">↓</button>
             <button class="btn small" id="edGo" type="button">Lihat di peta</button>
             <button class="btn small danger" id="edDel" type="button">Hapus</button>
+            <button class="btn small" id="dockMin" type="button" title="Ciutkan / bentangkan editor" aria-expanded="true">▾</button>
           </div>
         </div>
-        <label class="f">Nama / kode WP<input id="eName" type="text" placeholder="mis. TC 1, RS 1 START"></label>
-        <h4 class="sechd info"><span class="bdg">INFORMATION</span> Kolom Information (kanan roadbook): simbol, logo &amp; teks</h4>
+      <div class="edcols">
+        <div class="edcol" id="colInfo">
+        <h4 class="sechd info"><span class="bdg">INFORMATION</span> Simbol, logo &amp; teks (kolom kanan roadbook)</h4>
         <div class="symrow" style="margin-top:8px">
           <span class="prev" id="symPrev"></span>
           <label class="f">Simbol utama (Information)<select id="eSym"></select></label>
@@ -704,7 +868,7 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
           <label class="chk" style="margin-top:6px"><input id="tSame" type="checkbox"> Tulip sama persis dengan WP sebelumnya</label>
         </div>
         <div id="xsList"></div>
-        <div class="row" style="margin-top:6px"><button class="btn small" id="xsAdd" type="button">+ Tambah simbol (Information)</button><button class="btn small" id="xsTxt" type="button">+ Tambah teks (Information, beberapa baris)</button><button class="btn small" id="xsLogo" type="button">+ Tambah logo (Information)</button><input id="xsFile" type="file" accept="image/*" hidden></div>
+        <div class="row" style="margin-top:6px"><button class="btn small" id="xsAdd" type="button">+ Tambah simbol (Information)</button><button class="btn small" id="xsLogo" type="button">+ Tambah logo (Information)</button><input id="xsFile" type="file" accept="image/*" hidden></div>
         <p class="hint" id="eAutoTxt" style="margin:2px 0 0"></p>
         <label class="f" style="margin-top:4px">Informasi (tengah kolom)<textarea id="eNote" placeholder="mis. Jalan padat, tanpa time keeping"></textarea></label>
         <label class="f" style="margin-top:8px">Keterangan kecil (kiri bawah)<input id="eSub" type="text" placeholder="mis. Papan 'OUT' Ruko"></label>
@@ -717,21 +881,16 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
           <label class="f" style="flex:1 1 90px">ALT (m)<input id="eAlt" class="num-in" type="text" placeholder="0"></label>
         </div>
 
-        <h4 class="sechd dir"><span class="bdg">DIRECTION</span> Kolom Direction (tulip): gambar diagram arah</h4>
+        </div>
+        <div class="edcol" id="colDir">
+        <h4 class="sechd dir"><span class="bdg">DIRECTION</span> Gambar diagram arah (tulip)</h4>
         <div class="freebox">
           <div class="pal" id="palette">
             <button type="button" data-add="path" draggable="true" title="Jalur kita: panah 3 titik">➜ Jalur kita</button>
             <button type="button" data-add="road" draggable="true" title="Jalan lain: garis 3 titik">／ Jalan lain</button>
             <button type="button" data-add="roadx" draggable="true" title="Jalan tergambar tapi tidak bisa dilewati (putus-putus)">┄ Jalan tak bisa dilewati</button>
-            <button type="button" data-add="river" draggable="true">〰 Sungai</button>
-            <button type="button" data-add="bridge" draggable="true" title="Jalur kita lewat DI ATAS jembatan (menyeberangi sungai)">⌒ Lewat atas jembatan</button>
-            <button type="button" data-add="under" draggable="true" title="Jalur kita lewat DI BAWAH jembatan / jalan layang yang menyilang">⎍ Lewat bawah jembatan</button>
-            <button type="button" data-add="lake" draggable="true">◯ Danau</button>
             <button type="button" data-add="ring" draggable="true">⭕ Bundaran</button>
-            <button type="button" data-add="blok" draggable="true">▭ Blok</button>
-            <button type="button" data-add="median" draggable="true">▥ Separator</button>
-            <button type="button" data-add="light" draggable="true">🚦 Lampu</button>
-            <button type="button" data-add="sym" draggable="true" title="Simbol yang ditaruh DI DALAM gambar tulip (kolom Direction). Untuk kolom Information pakai bagian INFORMATION di atas.">★ Simbol di tulip</button>
+            <button type="button" data-add="sym" draggable="true" title="Simbol DI DALAM gambar tulip. Setelah ditambah, pilih jenisnya di daftar &quot;Simbol di tulip&quot;: Blok, Separator, Sungai, Danau, Melintas di atas / bawah jembatan, Lampu lalu lintas, dan simbol lain. Untuk kolom Information pakai bagian INFORMATION di sebelah kiri.">★ Simbol di tulip</button>
             <button type="button" data-add="txt" draggable="true">T Teks</button>
           </div>
           <div class="bigprev" id="tulipBig"></div>
@@ -783,6 +942,9 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
         <p class="hint" id="tOsmInfo"></p>
         </details>
 
+        </div>
+        <div class="edcol" id="colSec">
+          <h4 class="sechd sec"><span class="bdg">SEKSI / TC</span> Akhir seksi, waktu &amp; etape</h4>
         <div id="secBox">
           <label class="chk" id="sTcLbl"><input id="sTc" type="checkbox"> Akhir seksi (TC) di WP ini</label>
           <label class="chk" id="nsWrap" style="margin-top:6px" hidden><input id="sNextStart" type="checkbox"> WP ini juga langsung jadi <b>START RS berikutnya</b> (finish RS n = start RS n+1; WP ini lalu menjadi akhir seksi)</label>
@@ -805,44 +967,13 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
             <p class="hint">Awal dan akhir etape ditentukan simbol "Start tes regularitas" dan "Finish tes regularitas" pada WP di dalam seksi. Tanpa simbol itu, etape = seluruh seksi.</p>
           </div>
         </div>
-      </div>
-
-      <div class="box">
-        <h3>Berkas</h3>
-        <div class="row">
-          <button class="btn small" id="fSave" type="button">Simpan proyek</button>
-          <button class="btn small" id="fOpen" type="button">Buka proyek</button>
-          <button class="btn small" id="fGpxIn" type="button">Impor GPX</button>
-          <button class="btn small" id="fGpxOut" type="button">Ekspor GPX</button>
-          <button class="btn small" id="fCsv" type="button">Ekspor CSV</button>
-          <button class="btn small" id="fRecRef" type="button">Rekaman jadi jalur acuan</button>
-          <button class="btn small" id="fRecClr" type="button">Hapus rekaman GPS</button>
-          <button class="btn small danger" id="fClear" type="button">Hapus semua</button>
         </div>
-        <input id="fileProj" type="file" accept=".json,application/json" hidden>
-        <input id="fileGpx" type="file" accept=".gpx,application/gpx+xml,text/xml,application/xml" hidden>
-        <p class="hint">Proyek tersimpan otomatis di peramban ini. Impor GPX dari OsmAnd atau Footpath: titik (waypoint) menjadi WP, jalur (track) menjadi acuan jarak.</p>
       </div>
-    </aside>
-  </section>
-
-  <section class="view" id="view-rb">
-    <div style="width:100%">
-      <div class="rbbar">
-        <label>Tampilan
-          <select id="zoom"><option value="auto">Sesuai layar</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option></select>
-        </label>
-        <label><input type="checkbox" id="pCover"> Sampul</label>
-        <label><input type="checkbox" id="pItin"> Itinerary</label>
-        <label><input type="checkbox" id="pLegend"> Legenda simbol</label>
-        <label><input type="checkbox" id="pRS"> Halaman foto START–FINISH RS</label>
-        <label><input type="checkbox" id="pHideTc"> Sembunyikan angka TC di header (nama diisi manual)</label>
-      </div>
-      <div class="pages" id="pages"></div>
     </div>
+    <p class="dockempty">Pilih WP di roadbook (klik barisnya), di peta, atau dari daftar untuk mengedit <b>Information</b>, <b>Direction</b>, dan <b>Seksi / TC</b> di sini. Tombol <b>＋ WP</b> di roadbook menambah WP baru.</p>
   </section>
 </main>
-<footer class="appfoot"><span>Roadbook Tulip Maker v1.0.0 &middot; &copy; 2026 AbeOki</span><span id="licState"></span><button type="button" id="btnBug" hidden>Lapor bug</button><button type="button" id="btnAbout">Tentang</button></footer>
+<footer class="appfoot"><span>Roadbook Tulip Maker v1.0.0 &middot; &copy; 2026 AbeOki</span><button class="savestat" id="saveStat" type="button" title="Klik untuk menyimpan cadangan proyek ke berkas"></button><span id="licState"></span><button type="button" id="btnBug" hidden>Lapor bug</button><button type="button" id="btnAbout">Tentang</button></footer>
 <div class="lock" id="lockDlg"><div class="lbox" role="dialog" aria-modal="true" aria-label="Aktivasi aplikasi">
   <img alt="" id="lockLogo">
   <h2>Roadbook Tulip Maker</h2>
@@ -856,6 +987,11 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
   <div class="lmsg" id="lockMsg"></div>
   <div class="lrow"><button class="btn" type="button" id="lockPaste">Tempel dari clipboard</button><button class="btn primary" type="button" id="lockGo">Aktifkan</button></div>
   <p class="lfp" id="lockFp"></p>
+</div></div>
+<div class="pdlg" id="qsDlg" hidden><div class="pbox qsbox" role="dialog" aria-modal="true" aria-label="Panduan mulai cepat">
+  <h3>Mulai cepat</h3>
+  <div id="qsBody"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn primary" type="button" id="qsClose">Mengerti</button></div>
 </div></div>
 <div class="pdlg" id="aboutDlg" hidden><div class="pbox abox" role="dialog" aria-modal="true" aria-label="Tentang aplikasi">
   <img class="abl" alt="" id="aboutLogo">
@@ -1293,8 +1429,8 @@ const SYM={
   vegetasi:{id:'Vegetasi / semak belukar',en:'Vegetation',d:'<path d="M3 34C0 28 3 22 7 21C6 15 12 12 15 15C18 12 24 14 23 20C27 21 28 29 24 34Z" fill="none" stroke="#111" stroke-width="1.8"/><path d="M7 30L13 24L11 31L17 22L18 30L21 26M9 22L12 27" stroke="#111" stroke-width="1.4" fill="none"/><path d="M26 35C27 28 28 22 29 16C31 23 32 28 33 35M31 35C33 29 35 25 38 21C37 27 36 31 36 35M24 35C25 30 25 28 23 25C27 27 28 31 28 35Z" fill="#111"/>'},
   bump:{id:'Bump (gundukan / polisi tidur)',en:'Bump',d:'<path d="M1 28H6Q8.5 28 9.5 25.5A10.5 7.5 0 0 1 30.5 25.5Q31.5 28 34 28H39" fill="none" stroke="#111" stroke-width="6.4" stroke-linejoin="round"/><path d="M1 28H6Q8.5 28 9.5 25.5A10.5 7.5 0 0 1 30.5 25.5Q31.5 28 34 28H39" fill="none" stroke="#ee1c25" stroke-width="4.2" stroke-linejoin="round"/>'},
   apotek:{id:'Apotek',en:'Pharmacy',d:'<rect x="1.5" y="1.5" width="37" height="37" rx="5" fill="#fff" stroke="#2e7d32" stroke-width="2"/><rect x="10" y="5" width="7" height="18" fill="#2e7d32"/><rect x="4.5" y="10.5" width="18" height="7" fill="#2e7d32"/><path d="M8 27h24a12 12 0 01-24 0z" fill="#2e7d32"/><path d="M23 26l8-12" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round"/>'},
-  jembatan_atas:{id:'Melintas di atas jembatan',en:'Go over bridge',d:'<path d="M5 14H14V32H6M35 14H26V32H34" fill="none" stroke="#111" stroke-width="3.4" stroke-linejoin="miter"/><path d="M20 37V10" stroke="#2a7de1" stroke-width="2.8"/><polygon points="20,2 14.5,11 25.5,11" fill="#2a7de1"/>'},
-  jembatan_bawah:{id:'Melintas di bawah jembatan',en:'Go under bridge',d:'<path d="M8 16V21H32V16M8 35V29H32V35" fill="none" stroke="#111" stroke-width="3.4" stroke-linejoin="miter"/><path d="M20 12V21M20 29V39" stroke="#2a7de1" stroke-width="2.8"/><polygon points="20,2 14.5,12 25.5,12" fill="#2a7de1"/>'},
+  jembatan_atas:{id:'Melintas di atas jembatan',en:'Go over bridge',d:'<path d="M5 14H14V32H6M35 14H26V32H34" fill="none" stroke="#111" stroke-width="3.4" stroke-linejoin="miter"/>'},
+  jembatan_bawah:{id:'Melintas di bawah jembatan',en:'Go under bridge',d:'<rect x="8" y="21" width="24" height="8" fill="#fff"/><path d="M8 16V21H32V16M8 35V29H32V35" fill="none" stroke="#111" stroke-width="3.4" stroke-linejoin="miter"/>'},
   ford:{id:'Seberang sungai langsung (lewat air)',en:'Drive through river (ford)',d:'<rect x="2" y="2" width="36" height="36" rx="4" fill="'+BLUE+'"/><path d="M20 4v32" stroke="#fff" stroke-width="4" stroke-dasharray="6 4"/><path d="M4 16q4-4 8 0t8 0 8 0 8 0M4 25q4-4 8 0t8 0 8 0 8 0" fill="none" stroke="#9cc2f3" stroke-width="3" stroke-linecap="round"/>'},
   tembok:{id:'Tembok / jalan buntu',en:'Wall / dead end',d:'<rect x="3" y="12" width="34" height="16" fill="#fff" stroke="#111" stroke-width="2"/><path d="M3 28L9 12l6 16 6-16 6 16 6-16" fill="none" stroke="#111" stroke-width="1.8"/>'},
   kpL:{id:'kpL: tetap / ambil sisi kiri',en:'Keep left',d:T('kpL')},
@@ -1384,7 +1520,71 @@ let snapMax=500;try{const v=localStorage.getItem('roadbook-snap');if(v!==null&&!
 const snapOk=nn=>!!nn&&(snapMax===0||(snapMax>0&&nn.d<=snapMax));
 let addMode=true,busy=false,C={rows:[],secs:[],total:0};
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){
+  let ok=true;
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){ok=false;}
+  saveStatus(ok);hSchedule();
+}
+/* ---------- status simpan otomatis + pengingat cadangan ---------- */
+const BK_KEY='roadbook-lastbackup';
+let saveAt=0,saveFailed=false;
+function markBackup(){try{localStorage.setItem(BK_KEY,String(Date.now()));}catch(e){}saveStatus(!saveFailed);}
+function bkInfo(){
+  if(!S||!S.wps||S.wps.length<2)return {txt:'',warn:false};
+  let t=0;try{t=+localStorage.getItem(BK_KEY)||0;}catch(e){}
+  if(!t)return {txt:'belum dicadangkan',warn:true};
+  const m=(Date.now()-t)/60000;
+  if(m<2)return {txt:'dicadangkan baru saja',warn:false};
+  if(m<60)return {txt:'dicadangkan '+Math.round(m)+' mnt lalu',warn:false};
+  if(m<1440)return {txt:'dicadangkan '+Math.round(m/60)+' jam lalu',warn:false};
+  const d=Math.floor(m/1440);return {txt:'dicadangkan '+d+' hari lalu',warn:d>=3};
+}
+function saveStatus(ok){
+  const e=document.getElementById('saveStat');if(!e)return;
+  if(ok!==undefined){const was=saveFailed;saveFailed=!ok;if(ok)saveAt=Date.now();else if(!was)toast('Gagal menyimpan otomatis (penyimpanan browser penuh atau diblokir). Simpan proyek ke berkas sekarang.');}
+  if(saveFailed){e.className='savestat bad';e.textContent='⚠ Gagal menyimpan otomatis. Simpan proyek ke berkas sekarang.';e.title='Penyimpanan browser penuh atau diblokir. Klik untuk menyimpan proyek ke berkas.';return;}
+  if(!saveAt){e.className='savestat';e.textContent='';return;}
+  const d=new Date(saveAt),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0'),b=bkInfo();
+  e.className='savestat'+(b.warn?' warn':'');
+  e.textContent='✓ Tersimpan otomatis '+hh+':'+mm+(b.txt?' · '+b.txt:'');
+  e.title=(b.warn?'Sebaiknya simpan cadangan proyek ke berkas. ':'')+'Klik untuk menyimpan cadangan proyek ke berkas.';
+}
+/* ---------- urungkan / ulangi ---------- */
+const H={undo:[],redo:[],last:null,timer:0,mute:false,bytes:0};
+const recNow=()=>{try{return !!gps.rec;}catch(e){return false;}};
+function hSer(){const withRec=!recNow();return JSON.stringify(S,function(k,v){return(this===S&&k==='rec'&&!withRec)?undefined:v;});}
+function hBtns(){const u=document.getElementById('btnUndo'),r=document.getElementById('btnRedo');if(u)u.disabled=!H.undo.length;if(r)r.disabled=!H.redo.length;}
+function hSchedule(){if(H.mute||H.last==null)return;clearTimeout(H.timer);H.timer=setTimeout(hCommit,450);}
+function hCommit(){
+  clearTimeout(H.timer);H.timer=0;if(H.mute||H.last==null)return;
+  const s=hSer();if(s===H.last)return;
+  H.undo.push(H.last);H.bytes+=H.last.length;H.last=s;H.redo=[];
+  while(H.undo.length>80||H.bytes>60e6){H.bytes-=H.undo.shift().length;}
+  hBtns();
+}
+function hInit(){H.last=hSer();hBtns();}
+function hRestore(str){
+  const keep=S.rec;H.mute=true;
+  try{
+    const j=JSON.parse(str);
+    S=norm(j);if(!('rec' in j))S.rec=keep;
+    sel=S.wps.length?Math.min(sel==null?0:sel,S.wps.length-1):null;
+    syncMeta();update();
+  }finally{H.mute=false;}
+  H.last=hSer();hBtns();
+}
+function undo(){
+  if(busy){toast('Masih menghitung rute, tunggu sebentar.');return;}
+  hCommit();
+  if(!H.undo.length){toast('Tidak ada yang bisa diurungkan.');return;}
+  const p=H.undo.pop();H.bytes-=p.length;H.redo.push(H.last);hRestore(p);toast('Diurungkan. Ulangi: Ctrl+Y.');
+}
+function redo(){
+  if(busy){toast('Masih menghitung rute, tunggu sebentar.');return;}
+  hCommit();
+  if(!H.redo.length){toast('Tidak ada yang bisa diulangi.');return;}
+  const n=H.redo.pop();H.undo.push(H.last);H.bytes+=H.last.length;hRestore(n);toast('Diulangi.');
+}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),3800);}
 const wpName=i=>S.wps[i].name||('WP '+(i+1));
 const fmtKm=v=>v.toFixed(S.meta.dec);
@@ -1620,16 +1820,22 @@ function initMap(){
   if(window.ResizeObserver)new ResizeObserver(()=>map.invalidateSize()).observe($('#mapwrap'));
 }
 function showPanel(){
+  if(document.body.dataset.layout==='both')return;   // berdampingan: panel pengaturan hanya dibuka lewat tombolnya
   const vm=$('#view-map');
-  if(vm.classList.contains('nopanel')){vm.classList.remove('nopanel');$('#btnPanel').textContent='Sembunyikan panel';}
+  if(vm.classList.contains('nopanel')){vm.classList.remove('nopanel');syncPanelBtn();}
+}
+function syncPanelBtn(){
+  const b=$('#btnPanel');if(!b)return;
+  const h=$('#view-map').classList.contains('nopanel');
+  b.textContent=document.body.dataset.layout==='both'?(h?'Pengaturan ▸':'Tutup pengaturan'):(h?'Tampilkan panel':'Sembunyikan panel');
 }
 function bindLayout(){
   const vm=$('#view-map'),sp=$('#split');
   const setPw=w=>{w=Math.max(280,Math.min(window.innerWidth-320,w));document.documentElement.style.setProperty('--pw',w+'px');return w;};
   try{const pw=+localStorage.getItem('roadbook-pw');if(pw)setPw(pw);}catch(e){}
   $('#btnPanel').onclick=()=>{
-    const h=vm.classList.toggle('nopanel');
-    $('#btnPanel').textContent=h?'Tampilkan panel':'Sembunyikan panel';
+    vm.classList.toggle('nopanel');
+    syncPanelBtn();
     if(map)setTimeout(()=>map.invalidateSize(),60);
   };
   sp.onpointerdown=e=>{sp.setPointerCapture(e.pointerId);sp.classList.add('drag');};
@@ -1639,6 +1845,51 @@ function bindLayout(){
     try{localStorage.setItem('roadbook-pw',String(Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pw'))||380)));}catch(err){}
     if(map)map.invalidateSize();
   };
+  /* lebar peta | roadbook */
+  const stage=$('#stage'),vs=$('#vsplit'),hs=$('#hsplit'),dock=$('#dock'),root=document.documentElement;
+  try{const mw=localStorage.getItem('roadbook-mw');if(mw&&/^[\d.]+%$/.test(mw))root.style.setProperty('--mw',mw);}catch(e){}
+  vs.onpointerdown=e=>{vs.setPointerCapture(e.pointerId);vs.classList.add('drag');};
+  vs.onpointermove=e=>{if(!vs.classList.contains('drag'))return;const r=stage.getBoundingClientRect();root.style.setProperty('--mw',Math.max(22,Math.min(78,(e.clientX-r.left)/r.width*100)).toFixed(1)+'%');};
+  vs.onpointerup=()=>{vs.classList.remove('drag');try{localStorage.setItem('roadbook-mw',root.style.getPropertyValue('--mw'));}catch(x){}if(map)map.invalidateSize();applyZoom();};
+  /* tinggi editor */
+  const mainEl=document.querySelector('main');
+  const setDh=h=>{const mh=mainEl.getBoundingClientRect().height;h=Math.max(150,Math.min(mh-170,h));root.style.setProperty('--dh',Math.round(h)+'px');return h;};
+  try{const dh=+localStorage.getItem('roadbook-dh');if(dh)root.style.setProperty('--dh',Math.round(dh)+'px');}catch(e){}
+  hs.onpointerdown=e=>{hs.setPointerCapture(e.pointerId);hs.classList.add('drag');dock.classList.remove('min');};
+  hs.onpointermove=e=>{if(hs.classList.contains('drag'))setDh(mainEl.getBoundingClientRect().bottom-e.clientY);};
+  hs.onpointerup=()=>{hs.classList.remove('drag');try{localStorage.setItem('roadbook-dh',String(parseInt(root.style.getPropertyValue('--dh'))||0));}catch(x){}if(map)map.invalidateSize();};
+  const toggleMin=()=>{const m=dock.classList.toggle('min');const b=$('#dockMin');if(b){b.textContent=m?'▴':'▾';b.setAttribute('aria-expanded',String(!m));}if(map)setTimeout(()=>map.invalidateSize(),60);};
+  $('#dockMin').onclick=toggleMin;hs.ondblclick=toggleMin;
+  /* roadbook: klik baris = pilih WP; tombol ＋ WP = sisip WP baru */
+  $('#pages').addEventListener('click',e=>{
+    const qb=e.target.closest('[data-qs="hide"]');
+    if(qb){try{localStorage.setItem('roadbook-qs-off','1');}catch(x){}drawRoadbook();toast('Panduan disembunyikan. Buka lagi lewat tombol ? di bar atas.');return;}
+    const ad=e.target.closest('.rwadd');
+    if(ad){rbInsert(+ad.dataset.ins);return;}
+    const rw=e.target.closest('.rw[data-i]');
+    if(rw)select(+rw.dataset.i,true);
+  });
+  $('#rbAdd').onclick=()=>rbInsert(sel!=null&&S.wps[sel]?sel:null);
+  /* urungkan / ulangi, bantuan, status simpan */
+  $('#btnUndo').onclick=undo;$('#btnRedo').onclick=redo;
+  $('#btnHelp').onclick=openQs;
+  $('#qsClose').onclick=()=>{$('#qsDlg').hidden=true;};
+  $('#qsDlg').onclick=e=>{if(e.target.id==='qsDlg')$('#qsDlg').hidden=true;};
+  $('#saveStat').onclick=()=>$('#fSave').click();
+  setInterval(()=>saveStatus(),60000);
+  document.addEventListener('keydown',e=>{
+    if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+    const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;
+    const a=document.activeElement,tg=a&&a.tagName;
+    if(tg==='TEXTAREA'||(a&&a.isContentEditable)||(tg==='INPUT'&&!/^(checkbox|radio|button|range|file|submit)$/i.test(a.type)))return;   // di kolom teks, Ctrl+Z tetap membatalkan ketikan
+    if(document.querySelector('.pdlg:not([hidden]),#lockDlg:not([hidden])'))return;
+    e.preventDefault();
+    if(k==='y'||e.shiftKey)redo();else undo();
+  });
+  if(window.ResizeObserver){let lw=0,raf=0;new ResizeObserver(()=>{const w=$('#view-rb').clientWidth;if(Math.abs(w-lw)<3)return;lw=w;cancelAnimationFrame(raf);raf=requestAnimationFrame(applyZoom);}).observe($('#view-rb'));}
+  /* tata letak awal */
+  try{const p=localStorage.getItem('roadbook-layout');if(p==='both'||p==='map'||p==='rb')prefTab=p;}catch(e){}
+  setTab(null);
 }
 function fitAll(){
   if(!map)return;
@@ -1867,7 +2118,9 @@ async function delWp(i){
 function select(i,pan){
   sel=i;
   drawMap();drawList();drawEditor();
+  markRbSel(true);
   if(pan&&map)map.panTo(pos(i));
+  if(window.matchMedia&&matchMedia('(max-width:760px)').matches){const d=$('#dock');if(d&&!$('#editor').hidden)d.scrollIntoView({behavior:'smooth',block:'start'});}
 }
 
 /* ---------- tampilan panel ---------- */
@@ -2159,7 +2412,7 @@ function syncCp(){
 {const _dx=drawXs;drawXs=function(){_dx.apply(this,arguments);syncCp();};}
 function drawXs(){const w=S.wps[sel],L=$('#xsList');if(!w){L.innerHTML='';return;}w.xs=xsList(w);
     L.innerHTML=w.xs.map((x,i)=>'<div class="xs" data-i="'+i+'"><span class="prev">'+(typeof x.txt==='string'?'<b style="font-size:11px">Aa</b>':x.img?'<img alt="" src="'+x.img+'">':symSvg(x.k,{limit:x.limit}))+'</span>'+(typeof x.txt==='string'?'<textarea data-f="txt" class="xtx" rows="3" maxlength="120" placeholder="Teks, tiap baris Enter\n(tampil di tengah kolom Informasi)">'+esc(x.txt)+'</textarea>':x.img?'<span style="flex:1;display:flex;align-items:center;gap:6px">Foto <input data-f="sz" type="range" min="8" max="60" step="1" value="'+(x.sz||11)+'" style="width:auto;flex:1;min-width:0"><b class="szv" style="width:42px;text-align:right">'+(x.sz||11)+' mm</b></span>':'<select data-f="k">'+symKeys(false).map(k=>'<option value="'+k+'"'+(k===x.k?' selected':'')+'>'+esc(SYM[k].id)+'</option>').join('')+'</select>'+((x.k==='batas'||x.k==='batas_akhir')?'<input data-f="limit" class="num-in" type="text" placeholder="km/jam" value="'+esc(x.limit||'')+'">':''))+'<button class="btn small" data-f="del" type="button">✕</button></div>').join('');
-    $('#xsAdd').disabled=$('#xsLogo').disabled=$('#xsTxt').disabled=w.xs.length>=4;}
+    $('#xsAdd').disabled=$('#xsLogo').disabled=w.xs.length>=4;}
 const isCp=w=>!!w&&(w.sym==='cp'||xsList(w).some(x=>x.k==='cp'));
 function cpTime(w){const t=String((w.cp&&w.cp.t)||'').trim();return /^\d{1,2}:\d{2}(:\d{2})?$/.test(t)?hms(parseHMS(t)%86400):'';}   // target time diisi manual oleh pembuat soal
 const cpBlock=(w,i)=>isCp(w)?'<div class="cpb"><b>CP'+(w.cp&&String(w.cp.no||'').trim()?' '+esc(String(w.cp.no).trim()):'')+'</b><span>TARGET '+(cpTime(w)||'--:--:--')+'</span></div>':'';
@@ -2184,7 +2437,7 @@ function secPage(s,from,to,isLast,sumInside){
     const rsl=nsl?'<span class="rsl">'+nsl+'</span>':w.rs&&w.rs.role?'<span class="rsl">'+(w.rs.role==='tcstart'?('TC '+w.rs.n).trim()+' · RALLY START':w.rs.role==='tcfinish'?('TC '+w.rs.n).trim()+' · RALLY FINISH':w.rs.role==='liaison'?'LIAISON'+(w.rs.to?' TO '+esc(w.rs.to):''):w.rs.role==='regroup'?'REGROUPING'+(w.rs.to?' '+esc(w.rs.to):''):'RS '+(w.rs.n||1)+(w.rs.role==='finish'?' FINISH':' START'))+'</span>':'';
     const co=w.showCoord?'<div class="co">'+coStr(w.lat)+'<br>'+coStr(w.lng)+'<br>ALT: '+esc(w.alt||'0')+' m</div>':'';
     const ts=comma(r.total).length>5?' s':'';
-    return '<div class="rw"><div class="c-t'+ts+'">'+comma(r.total)+'</div><div class="c-p">'+comma(r.part)+'</div>'
+    return '<div class="rw" data-i="'+r.i+'"><button type="button" class="rwadd" data-ins="'+r.i+'" title="Sisipkan WP baru setelah WP '+(r.i+1)+'" aria-label="Sisipkan WP baru setelah WP '+(r.i+1)+'">＋ WP</button><div class="c-t'+ts+'">'+comma(r.total)+'</div><div class="c-p">'+comma(r.part)+'</div>'
       +'<div class="c-d'+(stage?' g':'')+'">'+tulipSVG(tr.type,tr.exit,parseExtras(tw.tulip.extra),tw.tulip.median,tw.tulip.river,tw.tulip.lake,tw.tulip.uEnd,tw.tulip.along,tw.tulip.side,tw.tulip.lights,tw.tulip.medRiver,objsFor(tw,tr))+(tr.type==='bundaran'&&exNo(tw)>0?'<span class="ex">EXIT '+exNo(tw)+'</span>':'')+'<span class="ix">'+wpNoAt(s,ri)+'</span>'+(stage&&r.sreg!=null?'<span class="sr">'+comma(r.sreg)+'</span>':'')+'</div>'
       +'<div class="c-i'+(ic?' hasic':'')+(phHtml(w)?' hasph':'')+'">'+ic+phHtml(w)+'<div class="tx">'+rsl+escBr((auto?auto+(w.note?'\n':''):'')+w.note)+xtBlock(w)+cpBlock(w,r.i)+'</div>'+(w.sub?'<div class="sub">'+esc(w.sub)+'</div>':'')+co+'</div>'
       +'<div class="c-r'+(comma(r.regress).length>5?' s':'')+'">'+comma(r.regress)+'</div></div>';
@@ -2212,7 +2465,8 @@ function drawRoadbook(){
   const pages=[];
   if(m.pCover)pages.push(coverHTML());
   if(!C.secs.length){
-    el.innerHTML=pages.join('')+'<div class="empty-rb">Tambahkan minimal dua WP lewat tab Peta &amp; WP untuk membentuk seksi roadbook.</div>';
+    markRbSel(false);
+    el.innerHTML=pages.join('')+(qsOff()?'<div class="empty-rb">Tambahkan minimal dua WP (klik peta, atau tombol ＋ WP baru di atas) untuk membentuk seksi roadbook.</div>':qsCard(S.wps.length));
     return;
   }
   if(m.pItin)pages.push(itinHTML());
@@ -2229,6 +2483,71 @@ function drawRoadbook(){
     }
   });
   el.innerHTML=pages.join('');
+  markRbSel(false);
+}
+/* ---------- panduan mulai cepat ---------- */
+const QS=[
+  ['Cari lokasi rally','Buka <b>Pengaturan</b> (panel di sebelah peta), isi kotak <b>Cari</b>, atau geser dan perbesar peta ke area rally.'],
+  ['Tandai WP pertama','Klik jalan di peta untuk WP pertama (start / TC 0), lalu klik titik-titik berikutnya mengikuti rute. Tombol <b>＋ WP baru</b> di roadbook juga menambah WP.'],
+  ['Roadbook terbentuk','Setelah ada 2 WP, halaman roadbook muncul di sebelah peta. Klik satu baris untuk memilih WP-nya.'],
+  ['Lengkapi tiap WP','Di editor bagian bawah: <b>Information</b> (simbol dan catatan), <b>Direction</b> (gambar tulip), dan <b>Seksi / TC</b> (waktu dan akhir seksi).'],
+  ['Isi data event, lalu cetak','<b>Pengaturan ▸ Event</b> untuk tanggal, jam start, dan sampul. Setelah itu tekan <b>Cetak / PDF</b>.'],
+  ['Simpan dan cadangkan','Proyek tersimpan otomatis di browser. Tetap simpan cadangan ke berkas lewat <b>Pengaturan ▸ Berkas ▸ Simpan proyek</b>.']
+];
+function qsSteps(n){
+  const done=i=>i<2?n>=1:i===2?n>=2:false;
+  let cur=-1;for(let i=0;i<QS.length;i++){if(!done(i)){cur=i;break;}}
+  return '<ol class="qs">'+QS.map((s,i)=>'<li class="'+(done(i)?'done':i===cur?'cur':'')+'"><b>'+s[0]+'.</b> '+s[1]+'</li>').join('')+'</ol>'
+    +'<p class="qstip">Salah klik? Tekan <b>Ctrl+Z</b> atau tombol ↶ di bar atas. Survei di lapangan: tombol <b>Survei GPS</b> di peta, lihat "Cara pakai" di dalamnya.</p>';
+}
+const qsOff=()=>{try{return localStorage.getItem('roadbook-qs-off')==='1';}catch(e){return false;}};
+function qsCard(n){return '<div class="qscard"><h3>Mulai cepat</h3>'+qsSteps(n)+'<div class="qsact"><button class="btn small" type="button" data-qs="hide">Sembunyikan panduan ini</button><span class="hint" style="margin:0">Bisa dibuka lagi lewat tombol ? di bar atas.</span></div></div>';}
+function openQs(){$('#qsBody').innerHTML=qsSteps(S.wps.length);$('#qsDlg').hidden=false;}
+/* sorot baris roadbook milik WP terpilih; scroll=true menggulung roadbook ke baris itu */
+function markRbSel(scroll){
+  const pg=$('#pages'),b=$('#rbAdd');
+  if(b){const n=S.wps.length;b.textContent=!n?'＋ WP pertama (tengah peta)':(sel!=null&&S.wps[sel]?'＋ WP baru setelah WP '+(sel+1):'＋ WP baru di akhir');}
+  if(!pg)return;
+  pg.querySelectorAll('.rw.sel').forEach(x=>x.classList.remove('sel'));
+  if(sel==null||!S.wps[sel])return;
+  const rows=pg.querySelectorAll('.rw[data-i="'+sel+'"]');
+  rows.forEach(x=>x.classList.add('sel'));
+  const c=$('#view-rb');
+  if(scroll&&rows[0]&&c&&c.classList.contains('active')){
+    const cr=c.getBoundingClientRect(),rr=rows[0].getBoundingClientRect();
+    if(rr.top<cr.top+70||rr.bottom>cr.bottom-20)c.scrollTo({top:c.scrollTop+(rr.top-cr.top)-cr.height/3,behavior:'smooth'});
+  }
+}
+/* tambah WP langsung dari roadbook: sisip di tengah ruas (after -> after+1), atau di ujung rute */
+async function rbInsert(after){
+  if(busy){toast('Masih menghitung rute, tunggu sebentar.');return;}
+  if(S.meta.mode==='gpx'&&!S.ref.length){toast('Belum ada jalur GPX. Impor GPX dulu atau pilih mode ikuti jalan.');return;}
+  const n=S.wps.length;let ll=null,at=null;
+  if(!n){
+    if(!map){toast('Peta belum siap. Sambungkan internet lalu muat ulang.');return;}
+    const c=map.getCenter();ll={lat:c.lat,lng:c.lng};
+  }else{
+    at=after==null?n-1:Math.max(0,Math.min(after,n-1));
+    if(at<n-1){
+      const p=pathOf(at+1),cum=[0];
+      for(let k=1;k<p.length;k++)cum.push(cum[k-1]+hav(p[k-1],p[k]));
+      const half=cum[cum.length-1]/2;let k=1;
+      while(k<cum.length-1&&cum[k]<half)k++;
+      const a=p[k-1],bb=p[k],f=cum[k]>cum[k-1]?(half-cum[k-1])/(cum[k]-cum[k-1]):0;
+      ll={lat:a[0]+(bb[0]-a[0])*f,lng:a[1]+(bb[1]-a[1])*f};
+    }else{
+      const last=pos(at);let q=null;
+      if(map){const c=map.getCenter(),cp=[c.lat,c.lng];if(hav(cp,last)>60)q=cp;}
+      if(!q)q=offLL(last,at>0?brg(pos(at-1),last):0,120);
+      ll={lat:q[0],lng:q[1]};
+      if(S.meta.mode==='osrm'){const sn=await osrmNearest(ll);if(sn)ll={lat:sn.lat,lng:sn.lng};}
+    }
+    insAfter=at;
+  }
+  try{await addWp(ll);}finally{insAfter=null;}
+  markRbSel(true);
+  if(map&&sel!=null&&S.wps[sel])map.panTo(pos(sel));
+  if(sel!=null&&S.wps[sel]&&n)toast('WP '+(sel+1)+' ditambahkan. Geser penandanya di peta atau ketik Lat, Lng di editor bila perlu.');
 }
 function applyZoom(){
   const v=$('#zoom').value;
@@ -2323,14 +2642,22 @@ async function importGPX(text){
 }
 
 /* ---------- event ---------- */
+let prefTab='both',curTab='map';
+const canBoth=()=>window.innerWidth>=1000;
 function setTab(t){
-  const m=t==='map';
-  $('#view-map').classList.toggle('active',m);
-  $('#view-rb').classList.toggle('active',!m);
-  $('#tab-map').setAttribute('aria-selected',m);
-  $('#tab-rb').setAttribute('aria-selected',!m);
-  if(m&&map)setTimeout(()=>map.invalidateSize(),50);
-  if(!m)setTimeout(applyZoom,30);
+  if(t){prefTab=t;try{localStorage.setItem('roadbook-layout',t);}catch(e){}}
+  let eff=prefTab;if(eff==='both'&&!canBoth())eff='map';   // layar sempit: kembali ke tab biasa
+  const was=curTab;curTab=eff;
+  document.body.dataset.layout=eff;
+  const vm=$('#view-map');
+  vm.classList.toggle('active',eff!=='rb');
+  $('#view-rb').classList.toggle('active',eff!=='map');
+  [['both','tab-both'],['map','tab-map'],['rb','tab-rb']].forEach(k=>$('#'+k[1]).setAttribute('aria-selected',String(k[0]===eff)));
+  if(eff==='both'&&was!=='both')vm.classList.add('nopanel');          // panel pengaturan jadi laci
+  else if(eff!=='both'&&was==='both')vm.classList.remove('nopanel');
+  syncPanelBtn();
+  if(eff!=='rb'&&map)setTimeout(()=>map.invalidateSize(),50);
+  if(eff!=='map')setTimeout(()=>{applyZoom();markRbSel(true);},30);
 }
 function syncMeta(){
   const m=S.meta;
@@ -2352,10 +2679,10 @@ function syncMeta(){
   $('#pLegend').checked=!!m.pLegend;$('#pRS').checked=m.pRS!==false;$('#pHideTc').checked=!!m.hideTc;
 }
 function bind(){
+  $('#tab-both').onclick=()=>setTab('both');
   $('#tab-map').onclick=()=>setTab('map');
   $('#tab-rb').onclick=()=>setTab('rb');
   const pdoPrint=mode=>{
-    setTab('rb');
     const old=document.title,nm=(S.meta.name||S.meta.subtitle||'Roadbook').replace(/[\\/:*?"<>|]+/g,' ').trim();
     document.title=nm+(S.meta.day?' - Hari '+S.meta.day:'');
     const back=()=>{document.title=old;window.removeEventListener('afterprint',back);};
@@ -2375,7 +2702,7 @@ function bind(){
   $('#pdPdf').onclick=()=>{$('#pdTips').innerHTML='Di jendela cetak yang muncul, ubah <b>Printer / Tujuan</b> menjadi <b>Simpan sebagai PDF</b> (Save as PDF), lalu klik <b>Simpan</b>. '+tipsPrint;$('#pdTips').classList.add('show');pdoPrint('pdf');};
   $('#btnAdd').onclick=()=>{addMode=!addMode;const b=$('#btnAdd');b.classList.toggle('on',addMode);b.textContent='Tambah WP: '+(addMode?'aktif':'mati');};
   $('#wplist').onclick=e=>{const b=e.target.closest('.wpitem');if(b)select(+b.dataset.i,true);};
-  window.addEventListener('resize',applyZoom);
+  window.addEventListener('resize',()=>{setTab(null);applyZoom();});
   $('#zoom').onchange=applyZoom;
 
   const mb=(id,key,conv,upd)=>{const el=$(id);el.oninput=()=>{S.meta[key]=conv?conv(el.value):el.value;if(upd)update({keepEditor:true});else{drawRoadbook();save();}};};
@@ -2464,7 +2791,6 @@ function bind(){
   $('#editor').addEventListener('input',e=>{const id=e.target&&e.target.id;if(!/^(tType|tAuto|tMedian|tExit|tExtra|tExitNo|tSide|tMedRiver|tUEnd)$/.test(id))return;const w=cur();if(w&&w.tulipSame){w.tulipSame=false;const c=$('#tSame');if(c)c.checked=false;toast('Centang "Tulip sama persis dengan WP sebelumnya" dilepas, karena tulip WP ini diedit.');}},true);
   $('#editor').addEventListener('change',e=>{const id=e.target&&e.target.id;if(!/^(tType|tAuto|tMedian|tSide|tMedRiver|tUEnd)$/.test(id))return;const w=cur();if(w&&w.tulipSame){w.tulipSame=false;const c=$('#tSame');if(c)c.checked=false;toast('Centang "Tulip sama persis dengan WP sebelumnya" dilepas, karena tulip WP ini diedit.');}},true);
   $('#xsAdd').onclick=()=>{const w=cur();if(!w)return;w.xs=xsList(w);if(w.xs.length<4){w.xs.push({k:'rambu_hati',limit:'40'});if(!SYM.rambu_hati)w.xs[w.xs.length-1].k=Object.keys(SYM).find(k=>k!=='none'&&k!==w.sym);}drawXs();update({keepEditor:true});};
-  $('#xsTxt').onclick=()=>{const w=cur();if(!w)return;w.xs=xsList(w);if(w.xs.length<4)w.xs.push({txt:''});drawXs();update({keepEditor:true});const i=$('#xsList .xtx:last-of-type');const L=document.querySelectorAll('#xsList .xtx');if(L.length){L[L.length-1].focus();L[L.length-1].select();}};
   $('#xsLogo').onclick=()=>$('#xsFile').click();
   $('#xsFile').onchange=e=>{const f=e.target.files[0];e.target.value='';const w=cur();if(!f||!w)return;const img=new Image();
     img.onload=()=>{const sc=Math.min(1,640/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));const g=c.getContext('2d'),jpg=f.type==='image/jpeg';if(jpg){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);}g.drawImage(img,0,0,c.width,c.height);
@@ -2554,11 +2880,11 @@ function bind(){
   const syncSize=()=>{const o=curObj(),c=o&&SZ[o.k];if(c)$('#dSize').value=c.get(o);if(o&&ROTK[o.k])$('#dRot').value=o.rot||0;};
   const syncProps=()=>{const o=curObj();$('#selBar').hidden=!o;if(!o)return;
     $('#dSelName').textContent=NAMES[o.k]||o.k;
-    $('#dSymWrap').hidden=o.k!=='sym';$('#dLimWrap').hidden=!(o.k==='sym'&&(o.s==='batas'||o.s==='batas_akhir'));if(o.k==='sym')$('#dLim').value=o.limit||'';$('#dTxtWrap').hidden=o.k!=='txt';$('#dBlkWrap').hidden=o.k!=='blok';
+    $('#dSymWrap').hidden=!(o.k==='sym'||o.k==='blok'||o.k==='median');$('#dLimWrap').hidden=!(o.k==='sym'&&(o.s==='batas'||o.s==='batas_akhir'));if(o.k==='sym')$('#dLim').value=o.limit||'';$('#dTxtWrap').hidden=o.k!=='txt';$('#dBlkWrap').hidden=o.k!=='blok';
     const c=SZ[o.k];$('#dSizeWrap').hidden=!c;if(c){$('#dSizeLbl').textContent=c.l;}$('#dRotWrap').hidden=!ROTK[o.k];syncSize();
     const line=o.k==='path'||o.k==='road';$('#dCornerWrap').hidden=!line;$('#dDashWrap').hidden=o.k!=='road';
     if(line){$('#dCorner').value=o.c||'bulat';$('#dRadWrap').hidden=(o.c||'bulat')!=='bulat';$('#dRad').value=o.r!=null?o.r:(o.k==='path'?9:7);$('#dDash').checked=!!o.d;}else $('#dRadWrap').hidden=true;
-    if(o.k==='sym')$('#dSym').value=o.s;if(o.k==='txt')$('#dTxt').value=o.s||'';if(o.k==='blok')$('#dBlk').value=o.t||'tembok';};
+    if(o.k==='sym')$('#dSym').value=o.s;else if(o.k==='blok'||o.k==='median')$('#dSym').value='@'+o.k;if(o.k==='txt')$('#dTxt').value=o.s||'';if(o.k==='blok')$('#dBlk').value=o.t||'tembok';};
   syncPropsFn=syncProps;
   const commit=()=>update({keepEditor:true});
   const addAt=(k,at)=>{const w=cur();if(!w||!k||!NAMES[k])return;matGrid(w);const O=OBJS(w);if(O.length>=80){toast('Maksimal 80 objek per tulip.');return;}
@@ -2586,8 +2912,16 @@ function bind(){
     b.ondragstart=e=>{e.dataTransfer.setData('text/plain','rbadd:'+b.dataset.add);e.dataTransfer.effectAllowed='copy';};});
   big.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';};
   big.ondrop=e=>{e.preventDefault();const s=e.dataTransfer.getData('text/plain')||'';if(s.startsWith('rbadd:'))addAt(s.slice(6),toUnits(e));};
-  $('#dSym').innerHTML=symKeys(false).map(k=>'<option value="'+k+'">'+esc(SYM[k].id)+'</option>').join('');
-  $('#dSym').onchange=e=>{const o=curObj();if(o&&o.k==='sym'){o.s=e.target.value;lastSym=o.s;commit();syncProps();}};
+  $('#dSym').innerHTML='<optgroup label="Bentuk gambar">'
+    +'<option value="@blok">Blok (area: tembok / bangunan / lapangan)</option><option value="@median">Separator (pembatas jalan)</option></optgroup>'
+    +'<optgroup label="Simbol">'+symKeys(false).map(k=>'<option value="'+k+'">'+esc(SYM[k].id)+'</option>').join('')+'</optgroup>';
+  /* satu daftar untuk simbol dan bentuk: memilih Blok / Separator mengubah objek terpilih, memilih simbol mengembalikannya jadi simbol */
+  $('#dSym').onchange=e=>{const o=curObj(),w=cur();if(!o||!w||!(o.k==='sym'||o.k==='blok'||o.k==='median'))return;
+    const v=e.target.value,O=OBJS(w),i=selState.i,ctr=o.a&&o.b?[(o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2]:(o.a||[75,50]);
+    if(v.charAt(0)==='@'){const kind=v.slice(1);if(o.k===kind)return;O[i]=mk(kind,ctr[0],ctr[1]);}
+    else if(o.k==='sym'){o.s=v;lastSym=v;}
+    else{const n=mk('sym',ctr[0],ctr[1]);n.s=v;lastSym=v;O[i]=n;}
+    commit();syncProps();drawTulipPrev();};
   $('#dLim').oninput=e=>{const o=curObj();if(o&&o.k==='sym'){o.limit=e.target.value.slice(0,4);drawTulipPrev();}};$('#dLim').onchange=commit;
   $('#dBlk').onchange=e=>{const o=curObj();if(o&&o.k==='blok'){o.t=e.target.value;commit();}};
   $('#dTxt').oninput=e=>{const o=curObj();if(o&&o.k==='txt'){o.s=e.target.value;drawTulipPrev();}};$('#dTxt').onchange=commit;
@@ -2645,7 +2979,7 @@ function bind(){
   $('#edUp').onclick=()=>moveWp(sel,-1);
   $('#edDown').onclick=()=>moveWp(sel,1);
   $('#edGo').onclick=()=>{if(map)map.setView(pos(sel),Math.max(map.getZoom(),16));};
-  $('#edDel').onclick=()=>delWp(sel);
+  $('#edDel').onclick=()=>{toast('WP dihapus. Salah hapus? Klik ↶ di atas atau tekan Ctrl+Z.');delWp(sel);};
 
   $('#fSave').onclick=async()=>{   // nama file bebas: dialog Simpan bawaan browser bila ada, jika tidak tanya nama
     const txt=JSON.stringify(S);let last='';try{last=localStorage.getItem('roadbook-lastname')||'';}catch(e){}
@@ -2653,20 +2987,20 @@ function bind(){
     if(window.showSaveFilePicker){
       try{const h=await window.showSaveFilePicker({suggestedName:sug,types:[{description:'Proyek roadbook (JSON)',accept:{'application/json':['.json']}}]});
         const wr=await h.createWritable();await wr.write(txt);await wr.close();
-        try{localStorage.setItem('roadbook-lastname',(h.name||'').replace(/\.json$/i,''));}catch(e){}toast('Proyek disimpan: '+h.name);return;}
+        try{localStorage.setItem('roadbook-lastname',(h.name||'').replace(/\.json$/i,''));}catch(e){}markBackup();toast('Proyek disimpan: '+h.name);return;}
       catch(e){if(e&&e.name==='AbortError')return;}
     }
     let nm=window.prompt('Nama file proyek (bebas diisi):',sug.replace(/\.json$/i,''));
     if(nm===null)return;nm=nm.replace(/[\\/:*?"<>|]+/g,' ').trim()||slug();
     try{localStorage.setItem('roadbook-lastname',nm.replace(/\.json$/i,''));}catch(e){}
-    download(nm.replace(/\.json$/i,'')+'.json',txt,'application/json');};
+    download(nm.replace(/\.json$/i,'')+'.json',txt,'application/json');markBackup();};
   $('#fOpen').onclick=()=>$('#fileProj').click();
   $('#fileProj').onchange=async e=>{
     const f=e.target.files[0];e.target.value='';if(!f)return;
     try{
       const j=JSON.parse(await f.text());
       if(!j.meta||!Array.isArray(j.wps))throw 0;
-      S=norm(j);sel=S.wps.length?0:null;syncMeta();update();fitAll();toast('Proyek dibuka.');
+      S=norm(j);sel=S.wps.length?0:null;syncMeta();update();fitAll();toast('Proyek dibuka. Untuk kembali ke proyek sebelumnya: ↶ atau Ctrl+Z.');
     }catch(err){toast('Berkas proyek tidak valid.');}
   };
   $('#fGpxIn').onclick=()=>$('#fileGpx').click();
@@ -2675,7 +3009,7 @@ function bind(){
   $('#fCsv').onclick=()=>{if(!C.secs.length){toast('Belum ada seksi.');return;}download(slug()+'.csv',toCSV(),'text/csv');};
   $('#fClear').onclick=e=>{
     const b=e.target;
-    if(b.dataset.arm){clearTimeout(+b.dataset.arm);delete b.dataset.arm;b.textContent='Hapus semua';S=blank();sel=null;syncMeta();update();toast('Semua WP dihapus.');return;}
+    if(b.dataset.arm){clearTimeout(+b.dataset.arm);delete b.dataset.arm;b.textContent='Hapus semua';S=blank();sel=null;syncMeta();update();toast('Semua WP dihapus. Salah hapus? Klik ↶ di atas atau tekan Ctrl+Z.');return;}
     b.textContent='Yakin? Klik lagi';
     b.dataset.arm=setTimeout(()=>{delete b.dataset.arm;b.textContent='Hapus semua';},3500);
   };
@@ -2866,7 +3200,7 @@ function bindSurvey(){
 /* ---------- mulai ---------- */
 $('#eSym').innerHTML=symKeys(true).map(k=>'<option value="'+k+'">'+esc(SYM[k].id)+'</option>').join('');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();
+initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();hInit();saveStatus();
 })();
 </script>
 
@@ -2927,7 +3261,7 @@ initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();
     ['route','Rute','Atur jalur terlebih dahulu',
       'Cari lokasi, pilih cara mengikuti jalan, lalu klik peta untuk menambah waypoint. WP adalah titik catatan pada roadbook.'],
     ['wp','Waypoint','Pilih titik, lalu lengkapi catatannya',
-      'Pilih WP dari daftar atau penanda di peta. Information mengatur isi catatan; Direction mengatur diagram arah.'],
+      'Pilih WP dari daftar, baris roadbook, atau penanda di peta. Editor Information, Direction, dan Seksi / TC ada di bagian bawah layar.'],
     ['event','Event','Lengkapi identitas dan pengaturan rally',
       'Tanggal, jam start, pembulatan jarak, sampul, peringatan, dan logo tetap memakai pengaturan aplikasi asli.'],
     ['files','Berkas','Simpan cadangan proyek',
@@ -2960,7 +3294,7 @@ initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();
   }
 
   groups.route.append(route);
-  groups.wp.append(wp,editor);
+  groups.wp.append(wp);
   groups.event.append(rally,cover);
   groups.files.append(files);
 
@@ -2990,13 +3324,6 @@ initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();
   const topbar=document.querySelector('.topbar');
   const print=document.getElementById('btnPrint');
   if(topbar){
-    const actions=el('div','rbux-top-actions');
-    actions.setAttribute('aria-label','Berkas proyek');
-    actions.append(
-      proxy('Simpan proyek','fSave','btn'),
-      proxy('Buka proyek','fOpen','btn')
-    );
-    topbar.insertBefore(actions,print||null);
 
     const network=el('span','rbux-network');
     network.setAttribute('role','status');
@@ -3018,7 +3345,7 @@ initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();
   if(mapwrap){
     const tools=el('div','rbux-map-tools');
     tools.setAttribute('aria-label','Alat peta');
-    const ids=['btnPanel','btnFocus','btnGuide','btnAnc'];
+    const ids=['btnPanel','btnFocus','btnGuide','btnAnc','btnSurvey'];
     for(const id of ids){
       const original=document.getElementById(id);
       if(original)tools.append(original);
@@ -3026,40 +3353,10 @@ initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();
     mapwrap.append(tools);
   }
 
-  const subnav=el('nav','rbux-subnav');
-  subnav.setAttribute('aria-label','Navigasi editor waypoint');
-  function jump(selector){
-    const target=editor.querySelector(selector);
-    if(!target)return;
-    target.scrollIntoView({
-      behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
-      block:'start'
-    });
-  }
-  subnav.append(
-    button('Information',()=>jump('.sechd.info')),
-    button('Direction',()=>jump('.sechd.dir')),
-    button('Seksi / TC',()=>jump('#secBox'))
-  );
-  const editorHeader=editor.querySelector('.edhead');
-  if(editorHeader)editorHeader.after(subnav);
-
   // Pemilihan WP mengarahkan pengguna ke panel editor yang relevan.
   list.addEventListener('click',event=>{
     if(event.target.closest('.wpitem'))show('wp');
   });
-  const title=document.getElementById('edTitle');
-  if(title){
-    const titleObserver=new MutationObserver(()=>{
-      if(!editor.hidden)show('wp');
-    });
-    titleObserver.observe(title,{childList:true,characterData:true,subtree:true});
-  }
-  const visibilityObserver=new MutationObserver(()=>{
-    if(!editor.hidden)show('wp');
-  });
-  visibilityObserver.observe(editor,{attributes:true,attributeFilter:['hidden']});
-
   const totals=document.getElementById('totals');
   if(totals){
     const sync=()=>{summary.textContent=totals.textContent||'Belum ada waypoint';};
@@ -3078,7 +3375,18 @@ initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();
       collapse.setAttribute('aria-expanded',String(!collapsed));
     });
     collapse.setAttribute('aria-expanded','true');
-    row.append(el('strong','','Survei lapangan / GPS'),collapse);
+    const close=button('✕ Tutup',()=>{survey.hidden=true;const sb=document.getElementById('btnSurvey');if(sb){sb.classList.remove('on');sb.setAttribute('aria-expanded','false');}});
+    close.title='Tutup jendela survei (rekaman GPS yang sedang berjalan tidak berhenti)';
+    const acts=el('span','rbux-survey-acts');acts.append(collapse,close);
+    row.append(el('strong','','Survei lapangan / GPS'),acts);
+    const sbtn=document.getElementById('btnSurvey');
+    {const h=document.getElementById('svHelp');if(h)h.addEventListener('toggle',()=>{try{localStorage.setItem('roadbook-svhelp',h.open?'open':'closed');}catch(x){}});}
+    if(sbtn)sbtn.addEventListener('click',()=>{
+      survey.hidden=!survey.hidden;
+      sbtn.classList.toggle('on',!survey.hidden);
+      sbtn.setAttribute('aria-expanded',String(!survey.hidden));
+      if(!survey.hidden){survey.classList.remove('rbux-collapsed');const h=document.getElementById('svHelp');if(h){let c=false;try{c=localStorage.getItem('roadbook-svhelp')==='closed';}catch(x){}h.open=!c;}}
+    });
     survey.prepend(row);
     const rec=document.getElementById('svRec');
     if(rec)rec.addEventListener('click',()=>{
@@ -3113,7 +3421,7 @@ initMap();bind();bindLayout();bindSurvey();syncMeta();update();fitAll();
   }
 
   // Latar modal dan tombol Escape; logika cetak asli tidak diganti.
-  for(const id of ['cvDlg','printDlg','aboutDlg']){
+  for(const id of ['cvDlg','printDlg','aboutDlg','qsDlg']){
     const dialog=document.getElementById(id);
     if(!dialog)continue;
     const inner=dialog.querySelector('[role="dialog"]');
@@ -3166,13 +3474,43 @@ d.addEventListener('pointerdown',e=>{if(e.target===d)d.hidden=true;});})();
 /* Aktivasi: kode permanen = tanda tangan ECDSA P-256 atas 'RB1|ID'; kode percobaan = HMAC atas 'RB1T|ID|indeks' (16 karakter). */
 (function(){
 'use strict';
+/* SAKLAR LISENSI: false = aktivasi dicabut sementara (masa revisi), aplikasi langsung terbuka tanpa kode.
+   Ganti ke true sebelum dijual: seluruh kode aktivasi di bawah sudah siap dipakai lagi. */
+const LICENSE_ON=false;
 const $=id=>document.getElementById(id);
+if(!LICENSE_ON){
+  document.body.classList.remove('locked');
+  const d=$('lockDlg');if(d)d.remove();
+  const s=$('licState');if(s)s.textContent='';
+  const g=$('btnBug');if(g)g.remove();
+  const al=$('aboutLic');if(al)al.textContent='';
+  return;
+}
 const CA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',ID_KEY='rbDevId',LIC_KEY='rbLicense',SEEN_KEY='rbSeenDay',CACHE='roadbook-v1';
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const b64u2bytes=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 const fmt=id=>id.slice(0,5)+'-'+id.slice(5);
 const dLabel=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
 const dayIdx=d=>Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/86400000);
+const bytes2b64u=b=>{let t='';for(const x of new Uint8Array(b))t+=String.fromCharCode(x);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+function probeAdmin(ms){ // tanya halaman admin.html (kunci admin terpisah) lewat BroadcastChannel; jawabannya harus bertanda tangan sah
+  return new Promise(res=>{
+    if(!cfg||!cfg.adminKey||!cfg.adminKey.x||!cfg.adminKey.y||typeof BroadcastChannel==='undefined'||!(window.crypto&&crypto.subtle))return res(false);
+    let bc;try{bc=new BroadcastChannel('abeoki-rb-admin');}catch(e){return res(false);}
+    const n=new Uint8Array(16);crypto.getRandomValues(n);const nonce=bytes2b64u(n);let done=false;
+    const fin=v=>{if(done)return;done=true;clearTimeout(tm);try{bc.close();}catch(e){}res(v);};
+    const tm=setTimeout(()=>fin(false),ms);
+    bc.onmessage=async e=>{const m=e.data;if(!m||m.t!=='pong'||m.nonce!==nonce||typeof m.sig!=='string')return;
+      try{const pk=cfg.adminKey,key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:pk.x,y:pk.y,ext:true},{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+        if(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b64u2bytes(m.sig),new TextEncoder().encode('RBADM|'+nonce)))fin(true);}catch(x){}};
+    try{bc.postMessage({t:'ping',nonce});}catch(e){fin(false);}
+  });
+}
+async function tryAdmin(ms){
+  if(state.mode!=='locked'||!cfg||!cfg.adminKey)return false;
+  if(await probeAdmin(ms||1500)){state={mode:'admin'};$('lockMsg').textContent='';paint();return true;}
+  return false;
+}
 function mac2code(buf){let bits=0,acc=0,out='';for(let i=0;i<10;i++){acc=(acc<<8)|buf[i];bits+=8;while(bits>=5){out+=CA[(acc>>(bits-5))&31];bits-=5;acc&=(1<<bits)-1;}}return out;}
 let cfg=null,devId='',cfgErr='',state={mode:'locked',info:''};
 function getId(){
@@ -3226,7 +3564,8 @@ function paint(){
   const a=$('lockWa');a.hidden=!wa;if(wa)a.href=wa;
   $('lockInfo').textContent=state.info||'Aplikasi terkunci. Masukkan kode aktivasi untuk melanjutkan.';
   const ls_=$('licState'),bug=$('btnBug'),al=$('aboutLic');
-  if(state.mode==='full'){ls_.textContent='Lisensi permanen';al.textContent='Lisensi: permanen · ID '+fmt(devId);bug.hidden=true;}
+  if(state.mode==='admin'){ls_.textContent='Mode admin (sesi ini)';al.textContent='Lisensi: mode admin (sesi ini) · ID '+fmt(devId);bug.hidden=true;}
+  else if(state.mode==='full'){ls_.textContent='Lisensi permanen';al.textContent='Lisensi: permanen · ID '+fmt(devId);bug.hidden=true;}
   else if(state.mode==='trial'){const t='Percobaan sampai '+state.label+(state.left>0?' ('+state.left+' hari lagi)':' (hari terakhir)');ls_.textContent=t;al.textContent='Lisensi: '+t+' · ID '+fmt(devId);const b=waLink('Halo Admin, laporan bug Roadbook Tulip Maker (ID '+fmt(devId)+'):\n');bug.hidden=!b;bug.dataset.href=b;}
   else{ls_.textContent='';bug.hidden=true;al.textContent='';}
 }
@@ -3258,6 +3597,7 @@ async function init(){
   try{$('lockFp').textContent='Kunci konfigurasi: '+await fpOf(cfg.kodeKey);}catch(e){}
   if(await fromHash())return;
   await evaluate(ls.get(LIC_KEY)||'',false);
+  if(state.mode==='locked')await tryAdmin(1500);
 }
 $('lockCopy').onclick=async()=>{try{await navigator.clipboard.writeText(fmt(devId));$('lockMsg').className='lmsg ok';$('lockMsg').textContent='ID disalin';}catch(e){$('lockMsg').textContent='Salin manual dari kotak ID';}};
 $('lockGo').onclick=()=>{const v=$('lockCode').value;if(!v.trim()){$('lockMsg').className='lmsg bad';$('lockMsg').textContent='Tempel kode aktivasi dulu.';return;}evaluate(v,true).then(()=>{if(state.mode!=='locked'){$('lockMsg').className='lmsg ok';$('lockCode').value='';}});};
@@ -3265,9 +3605,10 @@ const cnt=()=>{const n=$('lockCode').value.replace(/\s+/g,'').length;$('lockCnt'
 $('lockCode').addEventListener('input',cnt);$('lockCode').addEventListener('paste',()=>setTimeout(cnt,0));
 $('lockPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('lockCode').value=t.trim();cnt();$('lockMsg').className='lmsg ok';$('lockMsg').textContent='Kode ditempel, klik Aktifkan.';}catch(e){$('lockMsg').className='lmsg bad';$('lockMsg').textContent='Browser tidak mengizinkan tempel otomatis. Klik di kotak kode lalu tekan Ctrl+V (di HP: tekan lama lalu Tempel).';}};
 $('btnBug').onclick=()=>{const h=$('btnBug').dataset.href;if(h)window.open(h,'_blank','noopener');};
-const recheck=()=>{if(cfg&&state.mode!=='locked'||state.mode==='locked'&&cfg)evaluate(ls.get(LIC_KEY)||'',false);};
+const recheck=()=>{if(!cfg||state.mode==='admin')return;evaluate(ls.get(LIC_KEY)||'',false).then(()=>{if(state.mode==='locked')tryAdmin(1200);});};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck();});
 setInterval(recheck,60000);
+setInterval(()=>{if(state.mode==='locked'&&cfg&&cfg.adminKey&&!document.hidden)tryAdmin(1200);},3000);
 window.addEventListener('hashchange',()=>{fromHash();});
 init();
 })();
