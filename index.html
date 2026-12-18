@@ -597,6 +597,7 @@ body[data-layout="both"] .panel{position:absolute;top:0;bottom:0;right:0;width:m
   body[data-layout="both"] .rbbar label{font-size:12.5px;gap:4px}
   body[data-layout="both"] .rbbar select{padding:2px 4px}
   body[data-layout="both"] .rbbar{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
+  body[data-layout="both"] .rbbar>label{display:none}   /* Tampilan, Sampul, Itinerary, dst. hanya di tab Roadbook */
   body[data-layout="both"] .rbbar>*{flex:none}
   #view-rb{scrollbar-gutter:stable}
 }
@@ -2857,6 +2858,22 @@ function bind(){
   $('#eCoord').onchange=e=>{cur().showCoord=e.target.checked;update({keepEditor:true});};
   $('#eAlt').oninput=e=>{cur().alt=e.target.value;update({keepEditor:true});};
   $('#tType').onchange=e=>{cur().tulip.type=e.target.value;$('#exitNoWrap').hidden=e.target.value!=='bundaran';update({keepEditor:true});};
+  /* pengaturan tulip otomatis (tipe, sudut, separator, dst.) harus benar-benar mengubah gambar:
+     jejak peta ("Ikuti jejak") dan jalur yang sudah dijadikan objek menimpa gambar otomatis, jadi dilepas dulu */
+  {const AUTO_IDS=/^(tType|tAuto|tMedian|tExit|tExtra|tExitNo|tSide|tMedRiver|tUEnd)$/;
+  const useAuto=e=>{
+    const id=e.target&&e.target.id;if(!AUTO_IDS.test(id))return;
+    const w=cur();if(!w||!w.tulip)return;
+    let msg='';
+    if(w.tulip.follow){w.tulip.follow=false;const f=$('#dFollow');if(f)f.checked=false;msg='Opsi "Ikuti jejak rute" dimatikan supaya pengaturan tulip otomatis berlaku.';}
+    if(e.type==='change'&&Array.isArray(w.tulip.objs)&&w.tulip.objs.some(o=>o&&o.k==='path')){
+      if(confirm('Gambar jalur WP ini sudah dijadikan objek yang bisa diedit, jadi pengaturan otomatis tidak terlihat.\n\nGanti jalurnya dengan gambar otomatis sesuai tipe/sudut ini? (Simbol dan objek lain tetap. Bisa diurungkan dengan Ctrl+Z.)')){
+        w.tulip.objs=w.tulip.objs.filter(o=>!(o&&o.k==='path'));selState.i=null;msg='Jalur diganti dengan gambar otomatis.';
+      }
+    }
+    if(msg&&e.type==='change')toast(msg);
+  };
+  document.addEventListener('change',useAuto,true);document.addEventListener('input',useAuto,true);}
   $('#tOsmBtn').onclick=async()=>{const b=$('#tOsmBtn');b.disabled=true;toast('Mengambil data jalan OSM...');await detectOsm(sel,false);b.disabled=false;};
   /* ---- editor objek: seret & lepas, titik kendali ---- */
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),r5=v=>Math.round(v*2)/2;
