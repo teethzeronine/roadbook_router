@@ -222,9 +222,12 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
 .rw .c-i::before{content:"";position:absolute;left:2.2mm;top:0;bottom:0;border-left:.3mm solid #111}
 .rw .ic{position:absolute;left:5mm;top:3mm;width:11mm;height:11mm}
 .rw .ic svg{width:100%;height:100%;display:block}
-.rw .ic{display:flex;flex-direction:column;gap:1mm;height:auto}
+.rw .ic{display:flex;flex-direction:row;justify-content:flex-start;gap:1.2mm;height:auto;left:5.5mm;right:3mm;width:auto}   /* berderet di atas: simbol utama paling kiri, tambahan berurutan ke kanan */
 .rw .ic>*{width:11mm;height:11mm;flex:none;display:block}
-.rw .ic.n3>*,.rw .ic.n4>*{width:8.5mm;height:8.5mm}
+.rw .ic.n4>*{width:9.5mm;height:9.5mm}
+.rw .ic.n5>*{width:8mm;height:8mm}
+.rw .c-i.hasic{padding-top:15mm}
+.rw .c-i.hasic .tx{padding-left:0}
 .rw .ic img{object-fit:contain}
 .rw .c-i.hasph{flex-direction:column;gap:1mm}
 .rw .xph{display:flex;gap:1.5mm;justify-content:center;align-items:center;max-width:58mm}
