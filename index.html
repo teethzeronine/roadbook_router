@@ -741,7 +741,6 @@ ol.qs li b{font-weight:600}
           <select id="mode">
             <option value="osrm">Ikuti jalan di peta (OSRM), disarankan</option>
             <option value="gpx">Ikuti jalur GPX terimpor</option>
-            <option value="lurus">Garis lurus (tidak mengikuti jalan)</option>
           </select>
         </label>
         <label style="display:flex;gap:6px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="segMode"> Gambar bundaran / putar balik dari ruas MENUJU WP ini (WP sebelumnya → WP ini)</label>
@@ -857,9 +856,12 @@ ol.qs li b{font-weight:600}
         <h4 class="sechd info"><span class="bdg">INFORMATION</span> Simbol, logo &amp; teks (kolom kanan roadbook)</h4>
         <div class="symrow" style="margin-top:8px">
           <span class="prev" id="symPrev"></span>
-          <label class="f">Simbol utama (Information)<select id="eSym"></select></label>
+          <label class="f">Simbol utama (Information)<select id="eSym"></select></label><button class="btn small" id="eSymDel" type="button" title="Hapus simbol utama" style="align-self:flex-end">Hapus</button>
           <label class="f" id="limWrap" style="max-width:110px" hidden>Batas (km/jam)<input id="eLimit" class="num-in" type="text" placeholder="40"></label>
         </div>
+        <p class="hint" style="margin:6px 0 0">Information bisa berisi beberapa simbol/logo/teks. Pilih simbol lain di kotak = menimpa simbol itu. Tombol Hapus = membuang.</p>
+        <div id="xsList"></div>
+        <div class="row" style="margin-top:6px"><button class="btn small" id="xsAdd" type="button">+ Tambah simbol lain</button><button class="btn small" id="xsLogo" type="button">+ Tambah logo</button><input id="xsFile" type="file" accept="image/*" hidden></div>
         <div class="rsbox" id="cpBox" hidden>
           <div class="row">
             <label class="f" style="max-width:110px">No. CP<input id="cpNo" type="text" placeholder="mis. 1"></label>
@@ -886,8 +888,6 @@ ol.qs li b{font-weight:600}
             </div>
           <label class="chk" style="margin-top:6px"><input id="tSame" type="checkbox"> Tulip sama persis dengan WP sebelumnya</label>
         </div>
-        <div id="xsList"></div>
-        <div class="row" style="margin-top:6px"><button class="btn small" id="xsAdd" type="button">+ Tambah simbol (Information)</button><button class="btn small" id="xsLogo" type="button">+ Tambah logo (Information)</button><input id="xsFile" type="file" accept="image/*" hidden></div>
         <p class="hint" id="eAutoTxt" style="margin:2px 0 0"></p>
         <label class="f" style="margin-top:4px">Informasi (tengah kolom)<textarea id="eNote" placeholder="mis. Jalan padat, tanpa time keeping"></textarea></label>
         <label class="f" style="margin-top:8px">Keterangan kecil (kiri bawah)<input id="eSub" type="text" placeholder="mis. Papan 'OUT' Ruko"></label>
@@ -1486,8 +1486,7 @@ function sample(){
   s.meta.name='Contoh Roadbook';
   s.meta.subtitle='DATA CONTOH';
   s.meta.version='V0';
-  s.meta.mode='lurus';
-  s.meta.road='Contoh data, bukan rute nyata. Jarak dihitung garis lurus.\nMenu File (klik logo) ▸ New Route untuk mulai rute sendiri.';
+  s.meta.road='Contoh data, bukan rute nyata.\nMenu File (klik logo) ▸ New Route untuk mulai rute sendiri.';
   const P=[[-6.1754,106.8272],[-6.1754,106.8298],[-6.1778,106.8298],[-6.1778,106.8340],[-6.1812,106.8340],[-6.1812,106.8372],[-6.1850,106.8372],[-6.1850,106.8400],[-6.1850,106.8430],[-6.1850,106.8455],[-6.1880,106.8455],[-6.1880,106.8500]];
   s.wps=P.map(p=>mk(p[0],p[1],'none',''));
   const w=s.wps;
@@ -1520,6 +1519,7 @@ function norm(j){
   if(j&&j.meta&&j.meta.logo&&!(j.meta.logos&&j.meta.logos.length)){j.meta.logos=[{src:j.meta.logo,pos:'top',bg:true}];j.meta.logo='';}
   const b=blank();
   j.meta=Object.assign(b.meta,j.meta||{});
+  if(j.meta.mode!=='gpx')j.meta.mode='osrm';
   j.wps=(j.wps||[]).map(w=>{const o=Object.assign(mk(w.lat,w.lng),w);if(w.noAuto===undefined)o.noAuto=false;o.tulip=Object.assign({auto:true,exit:0,extra:'',type:'persimpangan',exitNo:1,median:false,river:'',lake:'',uEnd:'',along:'',side:'',medRiver:false},w.tulip||{});o.via=w.via||[];if(!w.tulip||w.tulip.follow===undefined)o.tulip.follow=false;
     if(o.tulip.river==='left'||o.tulip.river==='right'){o.tulip.along=o.tulip.along||o.tulip.river;o.tulip.river='';}
     if(o.tulip.river==='cross')o.tulip.river='bridge';
@@ -2245,7 +2245,7 @@ function drawEditor(){
   const w=S.wps[sel],n=S.wps.length,last=sel===n-1;
   $('#edTitle').textContent='WP '+(sel+1);
   $('#eName').value=w.name;
-  $('#eSym').value=w.sym;drawXs();syncCp();
+  $('#eSym').value=w.sym;$('#eSymDel').hidden=!w.sym||w.sym==='none';drawXs();syncCp();
   $('#rallyRow').hidden=sel!==0;$('#eRallyStart').checked=!!w.rallyStart;
   $('#rsRole').value=(w.rs&&w.rs.role)||'';$('#rsNo').value=(w.rs&&w.rs.n!=null)?w.rs.n:1;$('#rsNoWrap').hidden=!(w.rs&&numRole(w.rs.role));{const lq=w.rs&&(w.rs.role==='liaison'||w.rs.role==='regroup');$('#rsToWrap').hidden=!lq;if(lq){$('#rsTo').value=w.rs.to||'';$('#rsToLbl').textContent=w.rs.role==='liaison'?'Tujuan (ditulis setelah “LIAISON TO”, kosong = hanya LIAISON)':'Keterangan tambahan (ditulis setelah “REGROUPING”)';}}$('#rsNoLbl').textContent=(w.rs&&(w.rs.role==='tcstart'||w.rs.role==='tcfinish'))?'Nomor TC (kosong, 0, 1, … bebas)':'Nomor RS (1 sampai … bebas)';
   $('#tSame').checked=!!w.tulipSame;$('#tSame').disabled=sel===0;
@@ -2724,7 +2724,8 @@ function syncMeta(){
   $('#mRoad').value=m.road;
   $('#mWarn').value=m.warning;
   $('#mPrep').value=m.prepared;
-  $('#mode').value=m.mode||'osrm';$('#segMode').checked=!!m.seg;
+  if(m.mode!=='gpx')m.mode='osrm';   // hanya 2 cara: OSRM atau GPX (mode garis lurus lama dialihkan ke OSRM)
+  $('#mode').value=m.mode;$('#segMode').checked=!!m.seg;
   $('#pCover').checked=!!m.pCover;
   $('#pItin').checked=!!m.pItin;
   $('#pLegend').checked=!!m.pLegend;$('#pRS').checked=m.pRS!==false;$('#pHideTc').checked=!!m.hideTc;
@@ -2849,7 +2850,12 @@ function bind(){
   const cpSet=(k,v)=>{const w=cur();if(!w)return;w.cp=Object.assign({no:'',t:''},w.cp||{});w.cp[k]=v;update({keepEditor:true});syncCp();};
   $('#cpNo').oninput=e=>cpSet('no',e.target.value);
   $('#cpT').onchange=e=>{const v=e.target.value.trim();if(v&&!/^\d{1,2}:\d{2}(:\d{2})?$/.test(v)){toast('Format jam: jam:menit:detik, contoh 08:42:15');return;}cpSet('t',v?hms(parseHMS(v)%86400):'');};
-  $('#eSym').onchange=e=>{setTimeout(syncCp,0);cur().sym=e.target.value;$('#limWrap').hidden=!(e.target.value==='batas'||e.target.value==='batas_akhir');$('#symPrev').innerHTML=symSvg(cur().sym,cur());update({keepEditor:true});};
+  $('#eSymDel').onclick=()=>{const w=cur();if(!w)return;
+    const xs=xsList(w),i=xs.findIndex(x=>x.k);   /* simbol tambahan pertama naik jadi simbol utama */
+    if(i>=0){const x=xs.splice(i,1)[0];w.sym=x.k;if(x.limit!=null)w.limit=x.limit;w.xs=xs;}else w.sym='none';
+    $('#eSym').value=w.sym;$('#eSymDel').hidden=w.sym==='none';$('#limWrap').hidden=!(w.sym==='batas'||w.sym==='batas_akhir');
+    $('#eLimit').value=w.limit||'';$('#symPrev').innerHTML=symSvg(w.sym,w);drawXs();setTimeout(syncCp,0);update({keepEditor:true});};
+  $('#eSym').onchange=e=>{setTimeout(syncCp,0);cur().sym=e.target.value;$('#eSymDel').hidden=!e.target.value||e.target.value==='none';$('#limWrap').hidden=!(e.target.value==='batas'||e.target.value==='batas_akhir');$('#symPrev').innerHTML=symSvg(cur().sym,cur());update({keepEditor:true});};
   $('#eLimit').oninput=e=>{cur().limit=e.target.value;$('#symPrev').innerHTML=symSvg(cur().sym,cur());update({keepEditor:true});};
   $('#eNoAuto').onchange=e=>{cur().noAuto=!e.target.checked;update({keepEditor:true});};
   $('#eAutoCopy').onclick=()=>{const w=cur(),a=autoNote(w,C.rows[S.wps.indexOf(w)]||{});if(!a)return;w.note=a+(w.note?'\n'+w.note:'');w.noAuto=true;update();};
