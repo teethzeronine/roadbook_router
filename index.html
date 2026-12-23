@@ -240,6 +240,10 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
 .rw .tx{font-weight:700;font-size:4.3mm;line-height:1.2;max-width:46mm;padding-left:8mm}
 .rw .c-i:not(.hasic) .tx{padding-left:0;max-width:56mm}
 .rw .sub{position:absolute;left:5mm;bottom:3mm;font-weight:700;font-size:3.2mm;text-align:left}
+.rw .c-i.hassub,.rw .c-i.hasco{padding-bottom:11mm}                 /* sisakan ruang untuk keterangan kecil / koordinat di bawah */
+.rw .c-i.hasco .sub{right:26mm;max-width:none;line-height:1.1;font-size:3mm;overflow-wrap:anywhere}   /* keterangan kecil tidak masuk ke bawah koordinat */
+.rw .c-i.hasic.hassub .tx,.rw .c-i.hasic.hasco .tx{font-size:3.7mm;line-height:1.12}   /* ada simbol + keterangan bawah: huruf sedikit lebih kecil agar muat */
+.rw .c-i.hassub:not(.hasco) .sub{right:5mm;overflow-wrap:anywhere;line-height:1.1}
 .rw .co{position:absolute;right:0;bottom:0;border-top:.3mm solid #111;border-left:.3mm solid #111;background:#fff;font-size:2.4mm;line-height:1.3;padding:.4mm 1.4mm;text-align:left;min-width:23mm}
 .stab{position:absolute;right:-5mm;top:3mm;width:5mm;height:10mm;background:#111;color:#fff;display:grid;place-items:center;font-weight:700;font-size:4.2mm}
 
@@ -2491,7 +2495,7 @@ function secPage(s,from,to,isLast,sumInside){
     const ts=comma(r.total).length>5?' s':'';
     return '<div class="rw" data-i="'+r.i+'"><button type="button" class="rwadd" data-ins="'+r.i+'" title="Sisipkan WP baru setelah WP '+(r.i+1)+'" aria-label="Sisipkan WP baru setelah WP '+(r.i+1)+'">＋ WP</button><div class="c-t'+ts+'">'+comma(r.total)+'</div><div class="c-p">'+comma(r.part)+'</div>'
       +'<div class="c-d'+(stage?' g':'')+'">'+tulipSVG(tr.type,tr.exit,parseExtras(tw.tulip.extra),tw.tulip.median,tw.tulip.river,tw.tulip.lake,tw.tulip.uEnd,tw.tulip.along,tw.tulip.side,tw.tulip.lights,tw.tulip.medRiver,objsFor(tw,tr))+(tr.type==='bundaran'&&exNo(tw)>0?'<span class="ex">EXIT '+exNo(tw)+'</span>':'')+'<span class="ix">'+wpNoAt(s,ri)+'</span>'+(stage&&r.sreg!=null?'<span class="sr">'+comma(r.sreg)+'</span>':'')+'</div>'
-      +'<div class="c-i'+(ic?' hasic':'')+(phHtml(w)?' hasph':'')+'">'+ic+phHtml(w)+'<div class="tx">'+rsl+escBr((auto?auto+(w.note?'\n':''):'')+w.note)+xtBlock(w)+cpBlock(w,r.i)+'</div>'+(w.sub?'<div class="sub">'+esc(w.sub)+'</div>':'')+co+'</div>'
+      +'<div class="c-i'+(ic?' hasic':'')+(phHtml(w)?' hasph':'')+(w.sub?' hassub':'')+(co?' hasco':'')+'">'+ic+phHtml(w)+'<div class="tx">'+rsl+escBr((auto?auto+(w.note?'\n':''):'')+w.note)+xtBlock(w)+cpBlock(w,r.i)+'</div>'+(w.sub?'<div class="sub">'+esc(w.sub)+'</div>':'')+co+'</div>'
       +'<div class="c-r'+(comma(r.regress).length>5?' s':'')+'">'+comma(r.regress)+'</div></div>';
   }).join('');
   const nextRow=s.rows[to];
