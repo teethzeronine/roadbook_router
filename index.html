@@ -300,6 +300,7 @@ input.bad{border-color:#d92b2b!important;background:#fff5f5}
 .cover .big b{display:block;font-size:6mm}
 .cover .big span{font-weight:700;font-size:3.8mm}
 .cover .road{border:.3mm solid #111;padding:4mm;text-align:center;font-size:3.8mm;line-height:1.5;white-space:pre-line}
+.cover .bar.al,.cover .road.al{text-align:left}
 .cover .warn{border:.3mm solid #111;padding:3mm 4mm;margin-top:5mm;font-size:2.7mm;line-height:1.35;text-align:justify}
 .cover .warn h2{margin:0 0 1.6mm;text-align:center;font-size:6.6mm}
 .cover .prep{margin-top:6mm;font-size:3.4mm}
@@ -786,6 +787,7 @@ ol.qs li b{font-weight:600}
           <label class="f">Subjudul (boleh beberapa baris)<textarea id="mSub" style="min-height:54px" placeholder="mis. LATBER ROADBOOK&#10;GOES to DIGITAL"></textarea></label>
           <label class="f">Versi<input id="mVer" type="text" placeholder="mis. V2"></label>
         </div>
+        <div class="grid2" style="margin-top:8px"><label class="f">Rata teks Event (sampul)<select id="mAlBar"><option value="left">Rata kiri</option><option value="center">Tengah</option></select></label><label class="f">Rata teks Kondisi jalan<select id="mAlRoad"><option value="left">Rata kiri</option><option value="center">Tengah</option></select></label></div>
         <label class="f" style="margin-top:8px">Kondisi jalan (tampil di sampul)<textarea id="mRoad" placeholder="mis. RS 1 - RS 5&#10;99% Aspal &amp; Beton"></textarea></label>
         <label class="f" style="margin-top:8px">Teks peringatan<textarea id="mWarn" style="min-height:90px"></textarea></label>
         <label class="f" style="margin-top:8px">Roadbook disusun oleh<input id="mPrep" type="text" placeholder="mis. nama tim / klub"></label>
@@ -2364,9 +2366,9 @@ function coverHTML(){
   const f=m.fuel!==''&&m.fuel!=null?esc(m.fuel):'-';
   const sf=S.wps.length?S.wps[0]:null,ef=S.wps.length?S.wps[S.wps.length-1]:null;
   return '<section class="pg cover">'+plateHTML(false)
-    +(()=>{const bt=[(m.subtitle||'').replace(/\s*\n\s*/g,' '),m.name||''].filter(Boolean).join(' - ')+(m.version?(bt0(m)?' ':'')+m.version:'');return bt.trim()?'<div class="bar">'+esc(bt.trim())+'</div>':'';})()
+    +(()=>{const bt=[(m.subtitle||'').replace(/\s*\n\s*/g,' '),m.name||''].filter(Boolean).join(' - ')+(m.version?(bt0(m)?' ':'')+m.version:'');return bt.trim()?'<div class="bar'+(m.alBar==='center'?'':' al')+'">'+esc(bt.trim())+'</div>':'';})()
     +'<div class="two"><div class="col"><div class="big"><b>'+km+'</b><span>Kilometers</span></div><div class="big"><b>'+S.wps.length+'</b><span>Waypoints</span></div><div class="big"><b>'+f+'</b><span>Fuel Range</span></div></div>'
-    +'<div class="road">'+(m.road?esc(m.road):'')+'</div></div>'
+    +'<div class="road'+(m.alRoad==='center'?'':' al')+'">'+(m.road?esc(m.road):'')+'</div></div>'
     +(sf?'<div class="crow" style="margin-top:5mm"><div class="sbox"><b>START</b>'+coStr(sf.lat)+'<br>'+coStr(sf.lng)+'</div><div class="sbox"><b>FINISH</b>'+coStr(ef.lat)+'<br>'+coStr(ef.lng)+'</div></div>':'')
     +'<div class="warn"><h2>WARNING!!!</h2>'+escBr(m.warning||'')+'</div>'
     +(m.prepared?'<div class="prep">ROAD BOOK PREPARED BY :<b>'+esc(m.prepared)+'</b></div>':'')
@@ -2726,7 +2728,7 @@ function syncMeta(){
   $('#mHand').value=m.hand||'L';
   $('#mSub').value=m.subtitle;
   $('#mVer').value=m.version;
-  $('#mRoad').value=m.road;
+  $('#mRoad').value=m.road;$('#mAlBar').value=m.alBar==='center'?'center':'left';$('#mAlRoad').value=m.alRoad==='center'?'center':'left';
   $('#mWarn').value=m.warning;
   $('#mPrep').value=m.prepared;
   if(m.mode!=='gpx')m.mode='osrm';   // hanya 2 cara: OSRM atau GPX (mode garis lurus lama dialihkan ke OSRM)
@@ -2763,7 +2765,7 @@ function bind(){
   $('#zoom').onchange=applyZoom;
 
   const mb=(id,key,conv,upd)=>{const el=$(id);el.oninput=()=>{S.meta[key]=conv?conv(el.value):el.value;if(upd)update({keepEditor:true});else{drawRoadbook();save();}};};
-  mb('#evName','name');mb('#mDate','date');mb('#mSub','subtitle');mb('#mVer','version');mb('#mRoad','road');mb('#mWarn','warning');mb('#mPrep','prepared');
+  mb('#evName','name');mb('#mDate','date');mb('#mSub','subtitle');mb('#mVer','version');mb('#mRoad','road');mb('#mAlBar','alBar');mb('#mAlRoad','alRoad');mb('#mWarn','warning');mb('#mPrep','prepared');
   mb('#mDay','day',v=>parseInt(v,10)||1);
   mb('#mFuel','fuel',v=>v===''?'':Number(v));
   $('#mStart').onchange=e=>{S.meta.start=hms(parseHMS(e.target.value));e.target.value=S.meta.start;update({keepEditor:true});};
